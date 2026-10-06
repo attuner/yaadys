@@ -1,1273 +1,2331 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>FM Radio - Feel Music Radio</title>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#090d16">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Yaady's Millet Roti Meals | Traditional Millet Kitchen</title>
+  
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1C3D2B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Yaady's" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: {
+            linen: '#FAF7F2',
+            forest: { 800: '#1C3D2B', 900: '#12291C' },
+            amberBrand: { 500: '#D97706', 600: '#B45309' }
+          }
+        }
+      }
+    }
+  </script>
+
   <style>
-    :root {
-      --bg: #090d16;
-      --card-bg: rgba(22, 27, 34, 0.88);
-      --card-border: rgba(255, 255, 255, 0.08);
-      --accent: #ff4760;
-      --accent-glow: rgba(255, 71, 96, 0.4);
-      --cyan: #00d2ff;
-      --green: #00e676;
-      --text: #f0f6fc;
-      --subtext: #8b949e;
-      --header-h: 64px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    
-    html, body {
-      height: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
     body {
-      display: flex;
-      flex-direction: column;
-      background-image: radial-gradient(circle at 50% 10%, #1c263c 0%, #090d16 85%);
+      background-color: #FAF7F2;
+      font-size: 17px;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
     }
-
-    .app-shell {
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    header {
-      width: 100%;
-      height: var(--header-h);
-      min-height: var(--header-h);
-      max-height: var(--header-h);
-      padding: 0 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      backdrop-filter: blur(14px);
-      z-index: 50;
-      border-bottom: 1px solid var(--card-border);
-      background: rgba(9, 13, 22, 0.92);
-      gap: 8px;
-    }
-    .logo-group { display: flex; align-items: center; gap: 10px; overflow: hidden; }
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: clamp(0.95rem, 2vw, 1.2rem);
-      white-space: nowrap;
-    }
-    .logo i { color: var(--accent); font-size: 1.25rem; }
-    .logo-subtitle { font-size: 0.65rem; color: var(--subtext); font-weight: 500; display: block; margin-top: -2px; }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 8px;
-      border-radius: 20px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .badge-live { background: rgba(0, 230, 118, 0.15); border: 1px solid rgba(0, 230, 118, 0.4); color: var(--green); }
-    .badge-listeners { background: rgba(0, 210, 255, 0.15); border: 1px solid rgba(0, 210, 255, 0.4); color: var(--cyan); }
-    .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 1.4s infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
-
-    .header-actions { display: flex; align-items: center; gap: 8px; }
-    .btn-header {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--card-border);
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 12px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s ease;
-    }
-    .btn-header:hover { background: rgba(255, 255, 255, 0.15); }
-
-    main {
-      width: 100%;
-      height: calc(100vh - var(--header-h));
-      height: calc(100dvh - var(--header-h));
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      overflow: hidden;
-    }
-
-    .content-wrapper {
-      width: 95vw;
-      width: 95dvw;
-      height: calc(95vh - var(--header-h));
-      height: calc(95dvh - var(--header-h));
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .tuner-card {
-      width: 100%;
-      height: 100%;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 24px;
-      padding: clamp(12px, 2vh, 20px) clamp(14px, 3vw, 24px);
-      text-align: center;
-      box-shadow: 0 16px 36px rgba(0,0,0,0.65);
-      backdrop-filter: blur(12px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .visualizer-container {
-      width: 100%;
-      flex: 1;
-      min-height: 100px;
-      max-height: 240px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      margin-bottom: 8px;
-    }
-
-    #visualizer-canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      border-radius: 14px;
-      background: rgba(0, 0, 0, 0.35);
-    }
-
-    .track-info-pane {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      overflow: hidden;
-      flex-shrink: 1;
-    }
-    .track-title {
-      font-size: clamp(0.95rem, 1.8vh, 1.25rem);
-      font-weight: 800;
-      margin-bottom: 2px;
-      max-width: 94%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .track-contributor { font-size: 0.78rem; color: var(--cyan); margin-bottom: 3px; font-weight: 500; }
-    .slot-indicator { font-size: 0.68rem; color: #ffc107; margin-bottom: 3px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
-    .push-indicator {
-      font-size: 0.68rem;
-      color: var(--cyan);
-      margin-bottom: 6px;
-      font-weight: 600;
-      background: rgba(0, 210, 255, 0.08);
-      padding: 2px 10px;
-      border-radius: 10px;
-    }
-    .track-desc {
-      font-size: 0.74rem;
-      color: var(--subtext);
-      line-height: 1.3;
-      margin-bottom: 8px;
-      max-height: 34px;
-      overflow: hidden;
-      display: -webkit-box;
-      
-      -webkit-box-orient: vertical;
-      max-width: 92%;
-    }
-
-    .audio-quality-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(0, 210, 255, 0.08);
-      border: 1px solid rgba(0, 210, 255, 0.2);
-      padding: 3px 10px;
-      border-radius: 12px;
-      font-size: 0.7rem;
-      color: var(--cyan);
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-
-    .switch-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 64px;
-      flex-shrink: 0;
-    }
-    .main-switch-btn {
-      width: clamp(58px, 8.5vh, 72px);
-      height: clamp(58px, 8.5vh, 72px);
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), #ff758c);
-      border: none;
-      color: #fff;
-      font-size: clamp(1.4rem, 2.2vw, 1.75rem);
-      cursor: pointer;
-      box-shadow: 0 8px 24px var(--accent-glow);
-      transition: transform 0.2s, box-shadow 0.2s;
-      display: none;
-    }
-    .main-switch-btn:active { transform: scale(0.92); }
-    .main-switch-btn.playing { background: linear-gradient(135deg, #10b981, #00e676); box-shadow: 0 8px 24px rgba(0, 230, 118, 0.4); }
-
-    .station-loading-pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; border-radius: 20px;
-      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--card-border);
-      color: var(--subtext); font-size: 0.76rem; font-weight: 600;
-    }
-
-    @media (orientation: landscape) {
-      .tuner-card {
-        flex-direction: column;
-        justify-content: flex-start;
-        padding: 8px 16px;
-        gap: 6px;
-      }
-      .visualizer-container {
-        order: 1;
-        flex: 1 1 auto;
-        width: 100%;
-        max-height: none;
-        min-height: 52%;
-        margin-bottom: 4px;
-      }
-      .track-info-pane {
-        order: 2;
-        flex-shrink: 0;
-        width: 100%;
-        align-items: center;
-        text-align: center;
-      }
-      .track-title { font-size: clamp(0.88rem, 2.5vh, 1.15rem); margin-bottom: 1px; }
-      .track-contributor, .slot-indicator { font-size: 0.65rem; margin-bottom: 1px; }
-      .push-indicator { margin-bottom: 3px; font-size: 0.62rem; padding: 1px 8px; }
-      .track-desc { display: none; }
-      .audio-quality-badge { margin-bottom: 4px; padding: 2px 8px; }
-      .switch-container { min-height: auto; margin-top: 2px; }
-      .main-switch-btn { width: 44px; height: 44px; font-size: 1.15rem; }
-    }
-
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.82);
-      backdrop-filter: blur(10px); z-index: 100; display: none;
-      align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-overlay.open { display: flex; }
-    .modal-card {
-      width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto;
-      background: #161b22; border: 1px solid var(--card-border);
-      border-radius: 20px; padding: 20px;
-    }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--card-border); }
-    .modal-close { background: none; border: none; color: var(--subtext); font-size: 1.2rem; cursor: pointer; }
-
-    .sched-card {
-      background: rgba(255,255,255,0.03); border: 1px solid var(--card-border);
-      border-radius: 12px; padding: 10px 14px; margin-bottom: 8px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .sched-card.active-now { border-color: var(--accent); background: rgba(255, 71, 96, 0.08); }
-
-    .form-group { margin-bottom: 12px; width: 100%; text-align: left; }
-    .form-group label { display: block; font-size: 0.78rem; color: var(--subtext); margin-bottom: 4px; font-weight: 600; }
-    .form-group input, .form-group textarea {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      background: rgba(0, 0, 0, 0.35); border: 1px solid var(--card-border);
-      color: #fff; font-size: 0.88rem; outline: none; font-family: inherit;
-    }
-    .btn {
-      width: 100%; padding: 11px; border-radius: 10px; border: none;
-      font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: 0.2s;
-    }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-secondary { background: rgba(255, 255, 255, 0.08); color: #fff; margin-top: 6px; }
-
-    .toast {
-      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
-      background: rgba(0,0,0,0.92); border: 1px solid var(--accent);
-      padding: 8px 16px; border-radius: 20px; font-size: 0.8rem; z-index: 200; display: none;
-    }
+    .min-h-dvh { min-height: 100dvh; }
+    .max-h-sheet { max-height: 90dvh; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body>
+<body class="text-stone-800 antialiased font-sans pb-28 lg:pb-8 lg:pl-72 text-base md:text-lg select-none w-full min-w-0">
 
-<div id="toast" class="toast"></div>
+  <!-- HIGHEST PRIORITY TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2.5 pointer-events-none max-w-sm w-full px-4"></div>
 
-<!-- Background silence keeper audio (Prevents background suspension on iOS/Android) -->
-<audio id="bgSilenceKeeper" loop playsinline preload="auto" style="display:none;"></audio>
-
-<div class="app-shell">
-  <header>
-    <div class="logo-group">
-      <div class="logo">
-        <i class="fa-solid fa-radio"></i>
+  <!-- DESKTOP LEFT NAVIGATION SIDEBAR (>= lg) -->
+  <aside class="hidden lg:flex fixed top-0 left-0 bottom-0 w-72 bg-forest-900 text-white flex-col justify-between p-6 border-r border-forest-800 z-30 shadow-2xl">
+    <div class="space-y-6">
+      <div onclick="openAboutModal()" class="flex items-center gap-3.5 cursor-pointer hover:opacity-90 transition group">
+        <div class="w-14 h-14 rounded-2xl bg-amber-500 text-forest-900 flex items-center justify-center font-black text-3xl shadow-md group-hover:scale-105 transition-transform">
+          Y
+        </div>
         <div>
-          <span id="stationNameDisplay">FM Radio</span>
-          <span class="logo-subtitle" id="stationTaglineDisplay">Feel Music Radio</span>
+          <h2 class="text-xl font-black tracking-tight leading-tight text-white group-hover:text-amber-400 transition-colors">Yaady's</h2>
+          <p class="text-xs text-amber-300 font-extrabold flex items-center gap-1">
+            <span>Millet Kitchen</span>
+            <i data-lucide="info" class="w-3.5 h-3.5"></i>
+          </p>
         </div>
       </div>
-      <div class="badge badge-live">
-        <span class="pulse-dot"></span>
-        <span>ON AIR</span>
+
+      <div id="sidebarUserCard" class="p-4 rounded-2xl bg-forest-800/80 border border-forest-700/50 space-y-1.5">
+        <p class="text-sm text-stone-300 font-bold" id="sidebarUserName">Welcome, Guest</p>
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-sm text-stone-300">Wallet:</span>
+          <span class="text-lg font-black text-amber-400" id="sidebarWalletBal">₹0.00</span>
+        </div>
       </div>
-      <div class="badge badge-listeners">
-        <i class="fa-solid fa-headphones"></i>
-        <span id="liveListenerCountDisplay">1</span>
+
+      <nav class="space-y-2">
+        <button id="btnInstallAppDesktop" onclick="triggerPwaInstall()" class="hidden w-full flex items-center gap-3.5 px-4 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-forest-900 font-black text-base transition shadow-sm min-h-[48px]">
+          <i data-lucide="download" class="w-5 h-5"></i>
+          <span>Install App</span>
+        </button>
+
+        <button onclick="scrollToTop()" class="w-full flex items-center gap-3.5 px-4 py-3.5 rounded-2xl bg-stone-100 hover:bg-white text-forest-900 font-black text-base transition shadow-sm min-h-[48px]">
+          <i data-lucide="utensils" class="w-5 h-5 text-amberBrand-600"></i>
+          <span>Order Menu</span>
+        </button>
+        <button onclick="openOrdersModal()" class="w-full flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-stone-200 hover:bg-forest-800 font-extrabold text-base transition relative min-h-[48px]">
+          <i data-lucide="receipt-text" class="w-5 h-5"></i>
+          <span>My Orders</span>
+          <span id="sidebarOrderBadge" class="hidden w-2.5 h-2.5 rounded-full bg-amber-400 absolute right-4"></span>
+        </button>
+        <button onclick="openWallet()" class="w-full flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-stone-200 hover:bg-forest-800 font-extrabold text-base transition min-h-[48px]">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+          <span>Prepaid Wallet</span>
+        </button>
+        <button onclick="openLiveChat()" class="w-full flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-stone-200 hover:bg-forest-800 font-extrabold text-base transition relative min-h-[48px]">
+          <i data-lucide="message-square" class="w-5 h-5"></i>
+          <span>Kitchen Desk Chat</span>
+          <span id="chatUnreadDot" class="hidden w-2.5 h-2.5 rounded-full bg-amber-400 absolute right-4"></span>
+        </button>
+        <button onclick="openAuthModal()" class="w-full flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-stone-200 hover:bg-forest-800 font-extrabold text-base transition min-h-[48px]">
+          <i data-lucide="user" class="w-5 h-5"></i>
+          <span>Account Profile</span>
+        </button>
+        <button onclick="openAboutModal()" class="w-full flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-stone-200 hover:bg-forest-800 font-extrabold text-base transition min-h-[48px]">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+          <span>About Kitchen</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="pt-4 border-t border-forest-800/80 text-xs text-stone-400 space-y-1">
+      <p class="font-bold text-stone-300">Pickup Counter Hub</p>
+      <p>Neknampur, Manikonda, Hyderabad</p>
+      <p class="font-bold text-amber-400 pt-1">Timings: 7:00 AM to 10:00 PM</p>
+    </div>
+  </aside>
+
+  <!-- STICKY TOP BAR -->
+  <header class="sticky top-0 z-40 bg-linen/95 backdrop-blur-md border-b border-stone-200 w-full">
+    <div class="lg:hidden h-16 px-3.5 flex items-center justify-between w-full">
+      <div onclick="openAboutModal()" class="flex items-center gap-2.5 cursor-pointer hover:opacity-90 transition min-w-0">
+        <div class="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-forest-800 text-amber-400 font-black text-xl flex items-center justify-center shrink-0 shadow-xs">
+          Y
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg font-black leading-none text-forest-900">Yaady's</h1>
+          <p class="text-[11px] font-bold text-stone-500 mt-0.5 tracking-tight truncate">Millet Meals • Pickup Only</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnInstallAppMobile" onclick="triggerPwaInstall()" class="hidden px-2.5 py-1.5 rounded-full bg-amber-500 text-forest-900 text-xs font-black items-center gap-1 shadow-xs transition hover:scale-105 active:scale-95 shrink-0">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Install</span>
+        </button>
+
+        <span id="kitchenOpenBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-green-100 text-green-800 border border-green-200 shrink-0">
+          <span class="w-2 h-2 rounded-full bg-green-600 animate-ping"></span>
+          <span>Open</span>
+        </span>
+
+        <button onclick="openWallet()" class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amberBrand-600 text-xs font-black flex items-center gap-1.5 shrink-0 shadow-xs hover:bg-amber-100 transition min-h-[36px]">
+          <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
+          <span id="headerWalletBal">₹0.00</span>
+        </button>
       </div>
     </div>
 
-    <div class="header-actions">
-      <button class="btn-header" onclick="openScheduleModal()">
-        <i class="fa-solid fa-calendar-days" style="color:var(--cyan);"></i>
-        <span></span>
-      </button>
+    <div class="hidden lg:flex max-w-7xl mx-auto px-6 py-4 items-center justify-between">
+      <div onclick="openAboutModal()" class="flex items-center gap-2 cursor-pointer hover:opacity-90 transition">
+        <h2 class="text-2xl font-black text-forest-900">Traditional Millet Roti Meals</h2>
+        <!-- <span class="text-xs font-bold text-forest-800 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-200">About Us</span> -->
+      </div>
 
-      <button class="btn-header" onclick="openAccountModal()">
-        <i class="fa-solid fa-user-circle"></i>
-        <span id="headerAccountLabel">Login</span>
-      </button>
+      <div class="flex items-center gap-3">
+        <span id="kitchenOpenBadgeDesktop" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-extrabold bg-green-100 text-green-800 border border-green-200">
+          <span class="w-2.5 h-2.5 rounded-full bg-green-600 animate-ping"></span> Open Now
+        </span>
+
+        <button onclick="openWallet()" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amberBrand-600 hover:bg-amber-100 transition shadow-sm min-h-[48px]">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+          <span class="text-base font-black" id="headerWalletBalDesktop">₹0.00</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="announcementBanner" class="bg-forest-900 text-amber-300 px-4 py-2 text-xs md:text-sm text-center font-black tracking-wide w-full">
+      <span id="announcementBannerText">Fresh Harvest Specials: Hot Jowar & Ragi Rotis made live upon pickup!</span>
     </div>
   </header>
 
-  <main>
-    <div class="content-wrapper">
-      <div class="tuner-card">
-        <div class="visualizer-container">
-          <canvas id="visualizer-canvas"></canvas>
+  <!-- MAIN VIEWPORT -->
+  <main class="max-w-7xl mx-auto px-4 py-5 md:py-7 w-full">
+    <div id="discountBanner" class="mb-6 p-5 rounded-3xl bg-gradient-to-r from-forest-800 to-forest-900 text-white flex items-center justify-between shadow-md w-full">
+      <div class="flex items-center gap-3.5">
+        <div>
+          <h4 class="text-base md:text-lg font-black" id="discountBannerTitle">Prepay & Save up to 20%</h4>
+          <p class="text-xs md:text-sm text-stone-300 font-medium" id="discountBannerSub">Maintain ₹500+ wallet balance for instant automatic discounts.</p>
         </div>
+      </div>
+      <button onclick="openWallet()" class="px-3 py-2 rounded-2xl bg-amber-500 hover:bg-amber-600 text-forest-900 text-xs md:text-sm font-bold leading-tight text-center transition shadow min-h-[48px]">
+        Top-Up
+      </button>
+    </div>
 
-        <div class="track-info-pane">
-          <div class="track-title" id="trackTitleDisplay">Connecting Live...</div>
-          <div class="track-contributor" id="trackContributorDisplay">Direct Pure Stereo Stream</div>
-          <div class="slot-indicator" id="currentSlotDisplay">FM Broadcast Block</div>
-          <div class="push-indicator" id="currentPushPointDisplay">Push Point: --:--</div>
-          <div class="track-desc" id="trackDescDisplay">Streaming audio in bit-perfect timeline sync.</div>
-
-          <div class="audio-quality-badge">
-            <i class="fa-solid fa-bolt" style="color:var(--cyan);"></i> Pure Direct Stereo • Background Playback Active
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 xl:gap-8 w-full">
+      <section class="md:col-span-7 xl:col-span-8 space-y-6 w-full min-w-0">
+        <div class="flex flex-col sm:flex-row gap-3.5 w-full">
+          <div class="relative flex-1 w-full">
+            <i data-lucide="search" class="w-5 h-5 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" oninput="renderMenu()" type="text" placeholder="Search Jowar Roti, Thali, Curries..." class="w-full pl-12 pr-4 py-3.5 text-base md:text-lg bg-white border border-stone-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-forest-800 shadow-sm font-medium min-h-[48px]" />
           </div>
 
-          <div class="switch-container">
-            <div id="stationLoadingPill" class="station-loading-pill">
-              <i class="fa-solid fa-spinner fa-spin"></i>
-              <span>Synchronizing Live Audio...</span>
-            </div>
+          <div id="categoryPills" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1 w-full sm:w-auto">
+            <button onclick="filterCategory('ALL')" class="category-pill active px-4 py-3 text-sm md:text-base rounded-2xl whitespace-nowrap bg-forest-800 text-white border border-transparent font-black shadow-sm transition min-h-[48px]">All Items</button>
+            <button onclick="filterCategory('Millet Rotis')" class="category-pill px-4 py-3 text-sm md:text-base rounded-2xl whitespace-nowrap bg-white text-stone-700 border border-stone-200 font-extrabold hover:bg-stone-50 transition min-h-[48px]">Millet Rotis</button>
+            <button onclick="filterCategory('Combo Meals')" class="category-pill px-4 py-3 text-sm md:text-base rounded-2xl whitespace-nowrap bg-white text-stone-700 border border-stone-200 font-extrabold hover:bg-stone-50 transition min-h-[48px]">Combo Meals</button>
+            <button onclick="filterCategory('Curries & Sides')" class="category-pill px-4 py-3 text-sm md:text-base rounded-2xl whitespace-nowrap bg-white text-stone-700 border border-stone-200 font-extrabold hover:bg-stone-50 transition min-h-[48px]">Curries</button>
+            <button onclick="filterCategory('Specials')" class="category-pill px-4 py-3 text-sm md:text-base rounded-2xl whitespace-nowrap bg-white text-stone-700 border border-stone-200 font-extrabold hover:bg-stone-50 transition min-h-[48px]">Specials</button>
+          </div>
+        </div>
 
-            <button id="radioPowerBtn" class="main-switch-btn" onclick="toggleRadio()">
-              <i class="fa-solid fa-power-off"></i>
+        <div id="menuContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full">
+          <div class="h-64 bg-stone-200/70 rounded-3xl animate-pulse"></div>
+          <div class="h-64 bg-stone-200/70 rounded-3xl animate-pulse"></div>
+        </div>
+      </section>
+
+      <section class="hidden md:block md:col-span-5 xl:col-span-4 space-y-4 w-full">
+        <div class="bg-white rounded-3xl border border-stone-200 p-6 shadow-sm sticky top-24 w-full">
+          <div class="flex items-center justify-between border-b border-stone-100 pb-3.5">
+            <h3 class="font-black text-forest-900 text-xl flex items-center gap-2">
+              <i data-lucide="shopping-bag" class="w-5 h-5 text-amberBrand-500"></i> Pickup Cart
+            </h3>
+            <span id="desktopCartBadge" class="text-xs font-black bg-stone-100 text-stone-600 px-3.5 py-1 rounded-full">0 items</span>
+          </div>
+
+          <div id="desktopCartItems" class="py-3.5 max-h-60 overflow-y-auto divide-y divide-stone-100 text-sm md:text-base w-full">
+            <div class="text-center py-10 text-stone-400 text-base">Your basket is empty.</div>
+          </div>
+
+          <div id="desktopSchedulingSection" class="border-t border-stone-100 pt-3.5 my-2 space-y-2.5 w-full">
+            <div class="text-xs font-extrabold text-forest-800 bg-amber-50 border border-amber-200 p-2.5 rounded-xl flex items-center justify-between">
+              <span>Estimated Preparation:</span>
+              <span class="font-black text-amberBrand-600" id="desktopCartPrepDisplay">15 mins</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 w-full">
+              <div>
+                <label class="block text-xs font-extrabold text-stone-700 mb-1">Pickup Date</label>
+                <input type="date" id="desktopPickupDate" onchange="syncScheduling('date', this.value)" class="w-full p-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold outline-none min-h-[42px]" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-stone-700 mb-1">Pickup Time</label>
+                <input type="time" id="desktopPickupTime" onchange="syncScheduling('time', this.value)" class="w-full p-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold outline-none min-h-[42px]" />
+              </div>
+            </div>
+          </div>
+
+          <div id="desktopCartBilling" class="border-t border-stone-100 pt-3.5 space-y-2 text-sm md:text-base text-stone-600 w-full"></div>
+
+          <button id="desktopCheckoutBtn" onclick="initiatePreOrderCheckout()" disabled class="w-full mt-4 py-4 bg-forest-800 disabled:bg-stone-300 text-white font-black rounded-2xl text-base md:text-lg transition shadow flex items-center justify-center gap-2 min-h-[48px]">
+            <span>Proceed to Pay</span>
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION (< lg) -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-3 py-2 flex items-center justify-around shadow-lg w-full">
+    <button onclick="scrollToTop()" class="flex flex-col items-center justify-center gap-1 text-forest-800 min-h-[48px] min-w-[48px]">
+      <i data-lucide="utensils" class="w-6 h-6"></i>
+      <span class="text-xs font-black">Menu</span>
+    </button>
+    <button onclick="openOrdersModal()" class="flex flex-col items-center justify-center gap-1 text-stone-500 hover:text-forest-800 relative min-h-[48px] min-w-[48px]">
+      <i data-lucide="receipt-text" class="w-6 h-6"></i>
+      <span class="text-xs font-extrabold">Orders</span>
+      <span id="mobileOrderBadge" class="hidden w-2.5 h-2.5 rounded-full bg-amber-500 absolute top-1 right-2"></span>
+    </button>
+    <button onclick="openMobileCartDrawer()" class="relative flex flex-col items-center justify-center gap-1 text-stone-500 hover:text-forest-800 min-h-[48px] min-w-[48px]">
+      <div class="relative">
+        <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+        <span id="mobileCartCounter" class="hidden absolute -top-1.5 -right-2 bg-amberBrand-500 text-white font-bold text-[10px] w-5 h-5 rounded-full flex items-center justify-center">0</span>
+      </div>
+      <span class="text-xs font-extrabold">Cart</span>
+    </button>
+    <button onclick="openWallet()" class="flex flex-col items-center justify-center gap-1 text-stone-500 hover:text-forest-800 min-h-[48px] min-w-[48px]">
+      <i data-lucide="wallet" class="w-6 h-6"></i>
+      <span class="text-xs font-extrabold">Wallet</span>
+    </button>
+    <button onclick="openLiveChat()" class="flex flex-col items-center justify-center gap-1 text-stone-500 hover:text-forest-800 relative min-h-[48px] min-w-[48px]">
+      <i data-lucide="help-circle" class="w-6 h-6"></i>
+      <span class="text-xs font-extrabold">Help</span>
+      <span id="mobileChatBadge" class="hidden w-2.5 h-2.5 rounded-full bg-amber-500 absolute top-1 right-2"></span>
+    </button>
+    <button onclick="openAuthModal()" class="flex flex-col items-center justify-center gap-1 text-stone-500 hover:text-forest-800 min-h-[48px] min-w-[48px]">
+      <i data-lucide="user" class="w-6 h-6"></i>
+      <span class="text-xs font-extrabold">Profile</span>
+    </button>
+  </nav>
+
+  <!-- BRAND ABOUT KITCHEN MODAL -->
+  <div id="aboutModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-6 md:p-8 shadow-2xl relative max-h-sheet overflow-y-auto space-y-5">
+      <div class="w-12 h-1.5 bg-stone-300 rounded-full mx-auto mb-2 sm:hidden"></div>
+      
+      <button onclick="closeAboutModal()" class="absolute top-5 right-5 p-2 text-stone-400 hover:text-stone-700 min-h-[44px] min-w-[44px] flex items-center justify-center">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+
+      <div class="flex items-center gap-4">
+        <div class="w-16 h-16 rounded-2xl bg-forest-800 text-amber-400 flex items-center justify-center font-black text-3xl shadow-md">
+          Y
+        </div>
+        <div>
+          <h3 class="text-2xl font-black text-forest-900 leading-tight">Yaady's Millet Roti Meals</h3>
+          <p class="text-xs md:text-sm text-stone-500 font-bold">Traditional, Hand-Patted, 100% Grain-Pure Cloud Kitchen</p>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-stone-700 leading-relaxed space-y-2">
+        <h4 class="font-black text-forest-900 text-base">Our Grain Philosophy</h4>
+        <p>Dedicated to reviving India's ancient super-grains: Sorghum (Jowar), Finger Millet (Ragi), Pearl Millet (Bajra), and Foxtail Millet. We strictly avoid wheat flour, Maida, adulterants, and artificial preservatives.</p>
+        <p>Every roti is hand-patted live, roasted on cast iron tawas, and served fresh at our pickup counter.</p>
+      </div>
+
+      <div class="space-y-2.5 text-sm text-stone-700">
+        <div class="flex items-start gap-3">
+          <i data-lucide="shield-check" class="w-5 h-5 text-green-700 shrink-0 mt-0.5"></i>
+          <div><strong class="text-forest-900">100% Gluten-Free Millets:</strong> Pure stone-ground millet flour prepared under clean hygienic protocols.</div>
+        </div>
+        <div class="flex items-start gap-3">
+          <i data-lucide="flame" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+          <div><strong class="text-forest-900">Iron Tawa Roasting:</strong> Baked on cast iron for authentic rustic aroma and mineral retention.</div>
+        </div>
+        <div class="flex items-start gap-3">
+          <i data-lucide="heart-pulse" class="w-5 h-5 text-red-600 shrink-0 mt-0.5"></i>
+          <div><strong class="text-forest-900">Cold-Pressed Oils & Cultured Curd:</strong> No refined palm oils or artificial fats. Fresh probiotic earthen buttermilk.</div>
+        </div>
+        <div class="flex items-start gap-3">
+          <i data-lucide="store" class="w-5 h-5 text-forest-800 shrink-0 mt-0.5"></i>
+          <div><strong class="text-forest-900">Direct Pickup Model:</strong> Zero third-party aggregator markups, passing savings to you through prepaid wallet discounts.</div>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 text-xs md:text-sm space-y-1.5">
+        <p class="font-bold text-stone-800 flex items-center gap-1.5">
+          <i data-lucide="map-pin" class="w-4 h-4 text-forest-800"></i>
+          <span>Counter Hub: Neknampur, Manikonda, Hyderabad, Telangana</span>
+        </p>
+        <p class="text-stone-600 flex items-center gap-1.5">
+          <i data-lucide="phone" class="w-4 h-4 text-forest-800"></i>
+          <span>Direct Phone: <a href="tel:+919000001690" class="text-forest-900 font-bold hover:underline">+91 9000001690</a></span>
+        </p>
+        <p class="text-stone-600 flex items-center gap-1.5">
+          <i data-lucide="wallet" class="w-4 h-4 text-forest-800"></i>
+          <span>UPI Address: yaadyskitchen@upi</span>
+        </p>
+      </div>
+
+      <div class="pt-2">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=17.387140,78.375860" target="_blank" rel="noopener noreferrer" class="w-full py-4 bg-forest-800 hover:bg-forest-900 text-white font-black text-sm md:text-base rounded-2xl flex items-center justify-center gap-2 shadow transition min-h-[48px]">
+          <i data-lucide="navigation" class="w-5 h-5"></i>
+          <span>Get Directions to Counter on Google Maps</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT PAYMENT SCREEN -->
+  <div id="checkoutModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-3">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-6 md:p-8 shadow-2xl max-h-sheet overflow-y-auto relative min-w-0">
+      <div class="w-12 h-1.5 bg-stone-300 rounded-full mx-auto mb-2 sm:hidden"></div>
+
+      <button onclick="closeCheckoutModal()" class="absolute top-5 right-5 p-2 text-stone-400 hover:text-stone-700 min-h-[44px] min-w-[44px] flex items-center justify-center">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+
+      <div class="flex items-center gap-2 mb-1">
+        <span class="px-2.5 py-1 bg-amber-100 text-forest-900 rounded-lg text-xs font-black font-mono" id="checkoutOrderTokenDisplay">TOKEN #----</span>
+        <span class="text-xs font-bold text-green-700">Pre-Order Saved</span>
+      </div>
+      <h3 class="text-2xl font-black text-forest-900 mb-1">Complete Order Payment</h3>
+      <p class="text-xs text-stone-500 mb-4 font-medium" id="checkoutScheduledSummary">Scheduled: Today • 15 mins prep</p>
+
+      <div class="border-t border-stone-100 pt-3 mb-4 w-full">
+        <label class="block text-sm font-extrabold text-stone-700 mb-2">Select Payment Mode</label>
+        <div class="grid grid-cols-2 gap-3 w-full">
+          <label id="walletPayOptionLabel" class="border border-stone-200 rounded-2xl p-4 flex flex-col gap-1 cursor-pointer has-[:checked]:border-forest-800 has-[:checked]:bg-forest-800/5 min-h-[48px] w-full">
+            <input type="radio" name="paymentOption" value="Wallet" checked onchange="togglePaymentUi()" class="text-forest-800" />
+            <span class="text-base font-black text-forest-900">Yaady Wallet</span>
+            <span class="text-xs text-stone-500 font-semibold" id="checkoutWalletBalText">Bal: ₹0.00</span>
+          </label>
+
+          <label class="border border-stone-200 rounded-2xl p-4 flex flex-col gap-1 cursor-pointer has-[:checked]:border-forest-800 has-[:checked]:bg-forest-800/5 min-h-[48px] w-full">
+            <input type="radio" name="paymentOption" value="Direct_UPI" onchange="togglePaymentUi()" class="text-forest-800" />
+            <span class="text-base font-black text-forest-900">Direct UPI</span>
+            <span class="text-xs text-stone-500 font-semibold">Auto Order QR</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="upiPaymentBox" class="hidden bg-stone-50 border border-stone-200 rounded-3xl p-5 mb-5 space-y-4 w-full">
+        <div class="text-center w-full">
+          <p class="text-sm font-extrabold text-stone-600 mb-1.5">Tap or Scan QR (Pre-filled Order ID)</p>
+          <div id="orderUpiQr" onclick="launchUpiDirectIntent()" class="mx-auto w-40 h-40 bg-white p-2 border-2 border-forest-800/30 rounded-2xl flex items-center justify-center shadow-md cursor-pointer hover:border-forest-800 transition" title="Click to open default UPI App"></div>
+          <p class="text-sm font-mono text-stone-700 mt-2 font-bold" id="upiVpaDisplay">yaadyskitchen@upi</p>
+          <p class="text-xs text-amber-700 font-black mt-1">Order Token automatically pre-filled in payment note!</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 pt-1 w-full">
+          <a id="gpayBtn" href="#" class="py-3 text-center text-xs md:text-sm font-bold bg-white border border-stone-200 rounded-xl hover:bg-stone-100 min-h-[48px] flex items-center justify-center">GPay</a>
+          <a id="phonepeBtn" href="#" class="py-3 text-center text-xs md:text-sm font-bold bg-white border border-stone-200 rounded-xl hover:bg-stone-100 min-h-[48px] flex items-center justify-center">PhonePe</a>
+          <a id="paytmBtn" href="#" class="py-3 text-center text-xs md:text-sm font-bold bg-white border border-stone-200 rounded-xl hover:bg-stone-100 min-h-[48px] flex items-center justify-center">Paytm</a>
+        </div>
+
+        <div class="w-full">
+          <label class="block text-sm font-extrabold text-stone-700 mb-1">12-Digit Bank UTR / Reference <span class="text-red-500">*</span></label>
+          <input type="text" id="orderUtrInput" maxlength="12" placeholder="e.g. 423512349876" class="w-full px-4 py-3 bg-white border border-stone-300 rounded-xl text-base font-mono font-bold outline-none min-h-[48px]" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-4 border-t border-stone-100 w-full">
+        <div>
+          <p class="text-xs text-stone-400 font-bold uppercase tracking-wider">Total Payable</p>
+          <p class="text-2xl md:text-3xl font-black text-forest-900" id="checkoutFinalAmount">₹0.00</p>
+        </div>
+        <button id="placeOrderBtn" onclick="submitFinalPaymentConfirmation()" class="px-7 py-4 bg-forest-800 hover:bg-forest-900 text-white text-base font-black rounded-2xl transition shadow-md flex items-center gap-2 min-h-[48px]">
+          <span>Confirm & Verify</span>
+          <i data-lucide="check-circle" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WALLET MODAL / DRAWER -->
+  <div id="walletModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-6 md:p-8 shadow-2xl relative max-h-sheet overflow-y-auto">
+      <div class="w-12 h-1.5 bg-stone-300 rounded-full mx-auto mb-2 sm:hidden"></div>
+
+      <button onclick="closeWallet()" class="absolute top-5 right-5 p-2 text-stone-400 hover:text-stone-700 min-h-[44px] min-w-[44px] flex items-center justify-center">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+
+      <h3 class="text-2xl font-black text-forest-900">Prepaid Wallet Hub</h3>
+      <p class="text-sm text-stone-500 mb-5 font-medium">Instant savings, automatic discounts, zero payment failures.</p>
+
+      <div class="bg-gradient-to-br from-forest-800 to-forest-900 text-white rounded-3xl p-6 shadow-lg mb-5">
+        <p class="text-xs text-stone-300 uppercase tracking-widest font-bold">Available Wallet Balance</p>
+        <h2 class="text-4xl md:text-5xl font-black text-amber-400 mt-1" id="walletModalBal">₹0.00</h2>
+        <div class="mt-3 flex items-center gap-2">
+          <span class="text-xs md:text-sm bg-white/20 px-3.5 py-1 rounded-full font-bold" id="currentPerkPill">Standard Price (0% Discount)</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mb-5">
+        <button onclick="showWalletSection('recharge')" id="btnShowRecharge" class="py-3.5 px-4 rounded-2xl bg-forest-800 text-white font-extrabold text-sm md:text-base flex items-center justify-center gap-2 transition min-h-[48px]">
+          <i data-lucide="plus-circle" class="w-5 h-5"></i>
+          <span>+ Top-Up Balance</span>
+        </button>
+        <button onclick="showWalletSection('claim')" id="btnShowClaim" class="py-3.5 px-4 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-extrabold text-sm md:text-base flex items-center justify-center gap-2 transition min-h-[48px]">
+          <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
+          <span>⇄ Claim / Refund</span>
+        </button>
+      </div>
+
+      <div id="walletRechargeSection" class="p-5 bg-stone-50 border border-stone-200 rounded-3xl space-y-4 mb-5">
+        <label class="block text-xs font-black uppercase tracking-wider text-stone-700">Select Top-Up Recharge Pack</label>
+        
+        <div class="grid grid-cols-3 gap-3">
+          <button type="button" onclick="selectRechargePack(500)" id="packBtn500" class="recharge-pack-card border-2 border-forest-800 bg-forest-800/10 ring-2 ring-forest-800 rounded-2xl p-3 text-center transition min-h-[48px]">
+            <p class="text-lg font-black text-stone-900">₹500</p>
+            <span class="text-[11px] font-black text-green-800 bg-green-100 px-2 py-0.5 rounded-full">+10% Off</span>
+          </button>
+
+          <button type="button" onclick="selectRechargePack(1000)" id="packBtn1000" class="recharge-pack-card border-2 border-stone-200 bg-white rounded-2xl p-3 text-center transition hover:border-forest-800/50 min-h-[48px]">
+            <p class="text-lg font-black text-stone-900">₹1,000</p>
+            <span class="text-[11px] font-black text-green-800 bg-green-100 px-2 py-0.5 rounded-full">+15% Off</span>
+          </button>
+
+          <button type="button" onclick="selectRechargePack(2000)" id="packBtn2000" class="recharge-pack-card border-2 border-stone-200 bg-white rounded-2xl p-3 text-center transition hover:border-forest-800/50 min-h-[48px]">
+            <p class="text-lg font-black text-stone-900">₹2,000</p>
+            <span class="text-[11px] font-black text-green-800 bg-green-100 px-2 py-0.5 rounded-full">+20% Off</span>
+          </button>
+        </div>
+
+        <div class="text-center py-3 bg-white rounded-2xl border border-stone-200 p-4 space-y-2">
+          <p class="text-xs font-extrabold text-stone-500">Scan or Tap QR to Launch UPI App</p>
+          <div id="walletDynamicQr" onclick="launchWalletRechargeIntent()" class="mx-auto w-[160px] h-[160px] min-w-[160px] min-h-[160px] bg-white p-2 border-2 border-forest-800/30 rounded-2xl flex items-center justify-center shadow-md cursor-pointer hover:border-forest-800 transition" title="Tap to open default UPI App"></div>
+          <div class="pt-1">
+            <p class="text-lg font-black text-forest-900" id="walletQrAmountDisplay">Amount: ₹500</p>
+            <p class="text-xs font-mono font-bold text-amber-700 bg-amber-50 px-3 py-1 rounded-full inline-block mt-1" id="walletQrTokenDisplay">Token: #WLT-XXXX</p>
+          </div>
+          <p class="text-[11px] text-stone-400 font-semibold">Note is pre-filled automatically in your payment app.</p>
+        </div>
+
+        <div>
+          <label class="block text-sm font-extrabold text-stone-700 mb-1">12-Digit Bank UTR / Reference <span class="text-red-500">*</span></label>
+          <input type="text" id="rechargeUtrInput" maxlength="12" placeholder="e.g. 423512349876" class="w-full px-4 py-3.5 bg-white border border-stone-300 rounded-2xl text-base font-mono font-bold outline-none min-h-[48px]" />
+        </div>
+
+        <button onclick="submitWalletRecharge()" id="rechargeSubmitBtn" class="w-full py-4 bg-forest-800 hover:bg-forest-900 text-white text-base font-black rounded-2xl transition shadow min-h-[48px]">
+          Submit Top-Up Verification
+        </button>
+      </div>
+
+      <div id="walletClaimSection" class="hidden p-5 bg-stone-50 border border-stone-200 rounded-3xl space-y-4 mb-5">
+        <h4 class="text-base font-black text-forest-900">Request Balance Withdrawal</h4>
+        <p class="text-xs text-stone-500">Refunds are settled directly via UPI.</p>
+        <input type="number" id="claimAmountInput" placeholder="Amount to withdraw (₹)" class="w-full px-4 py-3.5 bg-white border border-stone-300 rounded-2xl text-base font-bold outline-none min-h-[48px]" />
+        <input type="text" id="claimUpiInput" placeholder="Recipient UPI ID (e.g. name@bank)" class="w-full px-4 py-3.5 bg-white border border-stone-300 rounded-2xl text-base font-medium outline-none min-h-[48px]" />
+        <input type="text" id="claimReasonInput" placeholder="Reason for refund request" class="w-full px-4 py-3.5 bg-white border border-stone-300 rounded-2xl text-base font-medium outline-none min-h-[48px]" />
+        <button onclick="submitWalletClaim()" id="claimSubmitBtn" class="w-full py-4 bg-amberBrand-500 hover:bg-amberBrand-600 text-white text-base font-black rounded-2xl transition shadow min-h-[48px]">
+          Submit Balance Claim
+        </button>
+      </div>
+
+      <div class="border-t border-stone-200 pt-4">
+        <h4 class="text-base font-black text-stone-800 mb-3 flex items-center justify-between">
+          <span>Transaction Activity</span>
+          <button onclick="fetchWalletLedger()" class="text-xs text-forest-800 font-bold underline">Refresh</button>
+        </h4>
+        <div id="walletLedgerList" class="divide-y divide-stone-100 max-h-56 overflow-y-auto text-sm">
+          <p class="text-center text-stone-400 py-4 text-xs">Loading ledger entries...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE 2-WAY SUPPORT CHAT DRAWER -->
+  <div id="liveChatModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-3">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col h-[85dvh] overflow-hidden relative">
+      <div class="w-12 h-1.5 bg-stone-300 rounded-full mx-auto mt-2 sm:hidden"></div>
+
+      <div class="bg-forest-900 text-white p-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-3 h-3 rounded-full bg-green-400 animate-pulse"></div>
+          <div>
+            <h4 class="font-black text-base leading-tight">Yaady's Kitchen Desk Chat</h4>
+            <p class="text-xs text-stone-300 font-medium">Live operational assistance</p>
+          </div>
+        </div>
+        <button onclick="closeLiveChat()" class="text-stone-300 hover:text-white p-1 min-h-[44px] min-w-[44px] flex items-center justify-center">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+      <div id="chatMessagesContainer" class="flex-1 p-4 overflow-y-auto space-y-3 text-sm bg-stone-50">
+        <div class="text-center text-stone-400 text-xs py-4">Start a conversation with our kitchen desk operator.</div>
+      </div>
+
+      <div class="p-3.5 bg-white border-t border-stone-200 flex items-center gap-2">
+        <input type="text" id="chatMessageInput" onkeydown="if(event.key==='Enter') sendChatMessageCustomer()" placeholder="Type message to the kitchen..." class="flex-1 px-4 py-3 bg-stone-100 border border-stone-200 rounded-2xl text-sm outline-none focus:ring-2 focus:ring-forest-800 min-h-[48px]" />
+        <button onclick="sendChatMessageCustomer()" class="p-3 bg-forest-800 hover:bg-forest-900 text-white rounded-2xl transition min-h-[48px] min-w-[48px] flex items-center justify-center">
+          <i data-lucide="send" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER ORDER HISTORY DRAWER -->
+  <div id="ordersModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl p-6 md:p-8 shadow-2xl relative max-h-sheet overflow-y-auto min-w-0">
+      <div class="w-12 h-1.5 bg-stone-300 rounded-full mx-auto mb-2 sm:hidden"></div>
+
+      <button onclick="closeOrdersModal()" class="absolute top-5 right-5 p-2 text-stone-400 hover:text-stone-700 min-h-[44px] min-w-[44px] flex items-center justify-center">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+
+      <h3 class="text-2xl font-black text-forest-900 mb-1">Your Order History</h3>
+      <p class="text-sm text-stone-500 mb-4 font-medium">Review real-time vouchers, scheduled pickups, and status updates.</p>
+
+      <!-- PERMANENT TOP PICKUP LOCATION & DIRECTIONS CARD -->
+      <div class="mb-4 p-3.5 sm:p-4 bg-white border border-stone-200 rounded-2xl sm:rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs w-full">
+        <div class="flex items-start gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-forest-800/10 text-forest-800 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="map-pin" class="w-5 h-5 text-forest-800"></i>
+          </div>
+          <div class="min-w-0">
+            <h4 class="text-xs sm:text-sm font-black text-stone-900 leading-tight">Pickup Counter Hub</h4>
+            <p class="text-xs text-stone-600 font-medium truncate">Yaady's Kitchen, Neknampur, Manikonda, Hyderabad</p>
+          </div>
+        </div>
+        <a href="https://maps.app.goo.gl/SMztjDExTACnc2Nt6" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 bg-forest-800 hover:bg-forest-900 text-white rounded-xl text-xs font-black flex items-center justify-center gap-1.5 shadow-xs transition hover:scale-102 shrink-0 min-h-[40px] w-full sm:w-auto">
+          <i data-lucide="navigation" class="w-4 h-4"></i>
+          <span>Get Directions</span>
+        </a>
+      </div>
+
+      <div id="ordersListContainer" class="space-y-4 w-full">
+        <p class="text-center text-stone-400 py-8 text-sm">Loading orders...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATION & PROFILE DRAWER -->
+  <div id="authModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 md:p-8 shadow-2xl relative max-h-sheet overflow-y-auto">
+      <div class="w-12 h-1.5 bg-stone-300 rounded-full mx-auto mb-2 sm:hidden"></div>
+
+      <button onclick="closeAuthModal()" class="absolute top-5 right-5 p-2 text-stone-400 hover:text-stone-700 min-h-[44px] min-w-[44px] flex items-center justify-center">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+
+      <div class="text-center mb-5">
+        <div class="w-14 h-14 bg-amber-100 text-amberBrand-600 rounded-3xl flex items-center justify-center mx-auto mb-2 font-black text-2xl">
+          Y
+        </div>
+        <h3 class="text-2xl font-black text-forest-900" id="authTitle">Welcome to Yaady's</h3>
+        <p class="text-sm text-stone-500 mt-1 font-medium" id="authSubtitle">Please enter your credentials to proceed.</p>
+        
+        <div id="authTabSwitcher" class="mt-4 flex bg-stone-100 p-1.5 rounded-2xl">
+          <button type="button" onclick="setAuthTab('login')" id="tabBtnLogin" class="flex-1 py-2.5 text-sm font-black rounded-xl bg-white shadow-sm text-forest-900 min-h-[44px]">Sign In</button>
+          <button type="button" onclick="setAuthTab('register')" id="tabBtnRegister" class="flex-1 py-2.5 text-sm font-extrabold rounded-xl text-stone-600 min-h-[44px]">Register</button>
+        </div>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div id="regNameField" class="hidden">
+          <label class="block text-xs font-black uppercase tracking-wider text-stone-700 mb-1">Full Name</label>
+          <input id="authName" type="text" placeholder="e.g. Anand Varma" class="w-full px-4 py-3.5 bg-stone-50 border border-stone-200 rounded-2xl text-base font-medium focus:ring-2 focus:ring-forest-800 outline-none min-h-[48px]" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-black uppercase tracking-wider text-stone-700 mb-1">Mobile Number (10-digits)</label>
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-base font-extrabold text-stone-400">+91</span>
+            <input id="authPhone" type="tel" pattern="[6-9][0-9]{9}" required placeholder="9876543210" class="w-full pl-14 pr-4 py-3.5 bg-stone-50 border border-stone-200 rounded-2xl text-base font-black focus:ring-2 focus:ring-forest-800 outline-none min-h-[48px]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-black uppercase tracking-wider text-stone-700 mb-1">Password</label>
+          <input id="authPassword" type="password" required placeholder="Enter your password" class="w-full px-4 py-3.5 bg-stone-50 border border-stone-200 rounded-2xl text-base font-medium focus:ring-2 focus:ring-forest-800 outline-none min-h-[48px]" />
+        </div>
+
+        <div id="regEmailField" class="hidden">
+          <label class="block text-xs font-black uppercase tracking-wider text-stone-700 mb-1">Email Address (Optional)</label>
+          <input id="authEmail" type="email" placeholder="anand@example.com" class="w-full px-4 py-3.5 bg-stone-50 border border-stone-200 rounded-2xl text-base font-medium focus:ring-2 focus:ring-forest-800 outline-none min-h-[48px]" />
+        </div>
+
+        <button type="submit" id="authSubmitBtn" class="w-full mt-2 py-4 bg-forest-800 text-white rounded-2xl font-black text-base hover:bg-forest-900 transition flex items-center justify-center gap-2 shadow min-h-[48px]">
+          <span>Sign In</span>
+          <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        </button>
+
+        <div id="forgotPasswordLinkBox" class="text-center pt-2">
+          <button type="button" onclick="showForgotPasswordView()" class="text-sm font-bold text-amberBrand-600 hover:underline min-h-[44px]">
+            Forgot Password?
+          </button>
+        </div>
+      </form>
+
+      <div id="forgotPasswordContainer" class="hidden space-y-4">
+        <div class="p-4 bg-stone-50 rounded-2xl border border-stone-200 space-y-3">
+          <h4 class="font-black text-base text-forest-900">Password Recovery</h4>
+          <p class="text-xs text-stone-500">Enter your registered Mobile Number and Email to receive a 6-character recovery code.</p>
+          <input type="tel" id="forgotPhoneInput" placeholder="Registered 10-digit Phone" class="w-full px-4 py-3 bg-white border border-stone-200 rounded-xl text-sm font-bold outline-none min-h-[48px]" />
+          <input type="email" id="forgotEmailInput" placeholder="Registered Email" class="w-full px-4 py-3 bg-white border border-stone-200 rounded-xl text-sm font-medium outline-none min-h-[48px]" />
+          <button onclick="requestPasswordResetCode()" id="btnRequestResetCode" class="w-full py-3 bg-amberBrand-500 text-white font-black text-sm rounded-xl transition min-h-[48px]">
+            Send Reset Code
+          </button>
+        </div>
+
+        <div id="resetCodeSection" class="hidden p-4 bg-amber-50 rounded-2xl border border-amber-200 space-y-3">
+          <p class="text-xs text-amber-900 font-bold">Check your email for the 6-character reset code:</p>
+          <input type="text" id="resetCodeInput" maxlength="6" placeholder="6-character Code" class="w-full px-4 py-3 bg-white border border-stone-300 rounded-xl text-center text-lg font-mono font-black uppercase outline-none min-h-[48px]" />
+          <input type="password" id="resetNewPasswordInput" placeholder="Enter New Password" class="w-full px-4 py-3 bg-white border border-stone-300 rounded-xl text-sm font-medium outline-none min-h-[48px]" />
+          <button onclick="submitNewPasswordReset()" id="btnSubmitResetPassword" class="w-full py-3 bg-forest-800 text-white font-black text-sm rounded-xl transition min-h-[48px]">
+            Save New Password
+          </button>
+        </div>
+
+        <button type="button" onclick="hideForgotPasswordView()" class="w-full py-2 text-xs font-bold text-stone-500 hover:text-stone-800 min-h-[44px]">
+          ← Back to Login
+        </button>
+      </div>
+
+      <div id="profileDetails" class="hidden space-y-4 pt-2">
+        <div class="p-5 rounded-3xl bg-stone-50 border border-stone-200 text-sm md:text-base space-y-2">
+          <p class="text-stone-500">Account ID: <span id="profCustId" class="font-bold text-forest-800"></span></p>
+          <p class="text-stone-500">Customer Name: <span id="profName" class="font-black text-stone-800"></span></p>
+          <p class="text-stone-500">Mobile: <span id="profPhone" class="font-bold text-stone-800"></span></p>
+          <p class="text-stone-500">Wallet Balance: <span id="profWallet" class="font-black text-amber-600"></span></p>
+        </div>
+
+        <button onclick="closeAuthModal(); openOrdersModal();" class="w-full py-4 bg-forest-800 text-white font-black text-base rounded-2xl flex items-center justify-center gap-2 shadow transition hover:bg-forest-900 min-h-[48px]">
+          <i data-lucide="receipt-text" class="w-5 h-5"></i>
+          <span>View My Orders</span>
+        </button>
+
+        <div class="border border-stone-200 rounded-2xl p-4 space-y-3">
+          <button type="button" onclick="toggleChangePasswordView()" class="w-full flex justify-between items-center text-sm font-black text-forest-900 min-h-[44px]">
+            <span>Change Account Password</span>
+            <i data-lucide="chevron-down" id="changePassChevron" class="w-4 h-4 transition-transform"></i>
+          </button>
+
+          <div id="changePasswordBox" class="hidden space-y-2.5 pt-2 border-t border-stone-100">
+            <input type="password" id="currPassInput" placeholder="Current Password" class="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm outline-none min-h-[48px]" />
+            <input type="password" id="newPassInput" placeholder="New Password (min 4 chars)" class="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm outline-none min-h-[48px]" />
+            <input type="password" id="confirmNewPassInput" placeholder="Confirm New Password" class="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm outline-none min-h-[48px]" />
+            <button onclick="submitChangePassword()" id="btnChangePassword" class="w-full py-3 bg-stone-800 text-white font-black text-xs rounded-xl transition min-h-[48px]">
+              Update Password
             </button>
           </div>
         </div>
-      </div>
-    </div>
-  </main>
-</div>
 
-<!-- Modal: Daily Guide -->
-<div id="scheduleModal" class="modal-overlay" onclick="closeScheduleModal(event)">
-  <div class="modal-card" onclick="event.stopPropagation()">
-    <div class="modal-header">
-      <h3><i class="fa-solid fa-calendar-days" style="color:var(--cyan); margin-right:8px;"></i>Daily FM Broadcast Schedule</h3>
-      <button class="modal-close" onclick="closeScheduleModal()"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div id="scheduleTimelineList">Loading timeline...</div>
-  </div>
-</div>
-
-<!-- Modal: Contributor Login & Upload -->
-<div id="accountModal" class="modal-overlay" onclick="closeAccountModal(event)">
-  <div class="modal-card" onclick="event.stopPropagation()">
-    <div class="modal-header">
-      <h3 id="modalTitle"><i class="fa-solid fa-user-astronaut" style="color:var(--accent); margin-right:8px;"></i>RJ & Member Portal</h3>
-      <button class="modal-close" onclick="closeAccountModal()"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-
-    <div id="authGuestBox">
-      <div id="loginFormBox">
-        <div class="form-group">
-          <label>Mobile Number</label>
-          <input type="tel" id="loginMobile" placeholder="e.g. 9876543210">
-        </div>
-        <div class="form-group">
-          <label>Password</label>
-          <input type="password" id="loginPass" placeholder="Enter password">
-        </div>
-        <button class="btn btn-primary" onclick="submitLogin()">Sign In</button>
-        <button class="btn btn-secondary" onclick="toggleAuthMode('register')">Register as Contributor</button>
-      </div>
-
-      <div id="registerFormBox" style="display:none;">
-        <div class="form-group">
-          <label>Full Name / RJ Name</label>
-          <input type="text" id="regUsername" placeholder="e.g. Grandma, Uncle Ravi">
-        </div>
-        <div class="form-group">
-          <label>Mobile Number</label>
-          <input type="tel" id="regMobile" placeholder="e.g. 9876543210">
-        </div>
-        <div class="form-group">
-          <label>Password</label>
-          <input type="password" id="regPass" placeholder="Create password">
-        </div>
-        <button class="btn btn-primary" onclick="submitRegister()">Register</button>
-        <button class="btn btn-secondary" onclick="toggleAuthMode('login')">Already registered? Sign In</button>
-      </div>
-    </div>
-
-    <div id="authMemberBox" style="display:none;">
-      <div style="background:rgba(255,255,255,0.03); border:1px solid var(--card-border); border-radius:12px; padding:12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
-        <div>
-          <div style="font-weight:700;" id="profUsername">Member</div>
-          <div style="color:var(--subtext); font-size:0.78rem;" id="profMobile">+91-0000000000</div>
-        </div>
-        <button class="btn btn-secondary" style="width:auto; padding:6px 12px; font-size:0.75rem;" onclick="logout()">Logout</button>
-      </div>
-
-      <div id="uploadAllowedSection" style="display:none;">
-        <div class="form-group">
-          <label>Audio File (All Audio Formats)</label>
-          <input type="file" id="audioFileInput" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac,.alac,.aiff,.caf,.webm" onchange="handleFileSelected(this)">
-        </div>
-        <div class="form-group">
-          <label>Audio Title</label>
-          <input type="text" id="audioTitle" placeholder="Title automatically populated">
-        </div>
-        <div class="form-group">
-          <label>Audio Description</label>
-          <textarea id="audioDescription" rows="2" placeholder="Briefly describe this track or dedication..."></textarea>
-        </div>
-        <button class="btn btn-primary" id="uploadBtn" onclick="uploadAudio()">Upload in Original Quality</button>
-      </div>
-
-      <div id="uploadLockedSection" style="text-align:center; padding:16px; color:var(--subtext); font-size:0.82rem;">
-        Pending Admin Approval to upload station audios. You can listen to the live radio anytime!
+        <button onclick="handleLogout()" class="w-full py-3.5 text-sm font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-2xl transition min-h-[48px]">
+          Sign Out of Account
+        </button>
       </div>
     </div>
   </div>
-</div>
 
-<script>
-  const BACKEND_URL = "https://script.google.com/macros/s/AKfycbxIM9fWOdU4skEnXuxVe6DR6FS7z-a3AdEepC4o6AS5WQiLV_lWp0EmBXCg0rSv-Mj5Cg/exec";
+  <!-- MOBILE CART SUMMARY DRAWER WITH INTEGRATED PICKUP SCHEDULING -->
+  <div id="mobileCartModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex flex-col justify-end">
+    <div class="bg-white rounded-t-3xl p-6 max-h-sheet overflow-y-auto flex flex-col w-full">
+      <div class="w-12 h-1.5 bg-stone-300 rounded-full mx-auto mb-2 sm:hidden"></div>
 
-  function requestAppFullscreen() {
-    try {
-      const doc = document.documentElement;
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-        if (doc.requestFullscreen) doc.requestFullscreen().catch(() => {});
-        else if (doc.webkitRequestFullscreen) doc.webkitRequestFullscreen().catch(() => {});
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3.5 w-full">
+        <h3 class="font-black text-forest-900 text-xl flex items-center gap-2">
+          <i data-lucide="shopping-bag" class="w-5 h-5 text-amberBrand-500"></i> Cart Review
+        </h3>
+        <button onclick="closeMobileCartDrawer()" class="p-2 text-stone-400 hover:text-stone-700 min-h-[44px] min-w-[44px] flex items-center justify-center">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+      <div id="mobileCartItems" class="divide-y divide-stone-100 py-3.5 text-base w-full"></div>
+
+      <!-- SCHEDULING SECTION EMBEDDED DIRECTLY IN CART REVIEW -->
+      <div class="border-t border-stone-100 pt-3.5 my-2 space-y-3 w-full">
+        <div id="cartPrepPill" class="text-xs font-extrabold text-forest-800 bg-amber-50 border border-amber-200 p-2.5 rounded-xl flex items-center justify-between">
+          <span>Estimated Prep Time:</span>
+          <span class="font-black text-amberBrand-600" id="cartPrepMinutesDisplay">15 mins</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full">
+          <div>
+            <label class="block text-xs font-extrabold text-stone-700 mb-1">Pickup Date</label>
+            <input type="date" id="cartPickupDate" onchange="syncScheduling('date', this.value)" class="w-full p-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm font-bold outline-none min-h-[44px]" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-stone-700 mb-1">Pickup Time</label>
+            <input type="time" id="cartPickupTime" onchange="syncScheduling('time', this.value)" class="w-full p-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm font-bold outline-none min-h-[44px]" />
+          </div>
+        </div>
+      </div>
+
+      <div id="mobileCartBilling" class="border-t border-stone-100 pt-3.5 space-y-2 text-base text-stone-600 w-full"></div>
+      <button id="mobileCheckoutBtn" onclick="initiatePreOrderCheckout()" class="w-full mt-4 py-4 bg-forest-800 text-white font-black rounded-2xl text-lg transition min-h-[48px]">
+        Proceed to Pay
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT CLIENT ENGINE ==================== -->
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxsJ86BzaxcpW4ww2V8m7oK474YxiHvLN4r6liw_QX2F4btYIZYS8B4ypioPdiG1uUhuQ/exec";
+
+    let appConfig = {
+      KITCHEN_UPI_ID: "yaadyskitchen@upi",
+      KITCHEN_NAME: "Yaady's Millet Roti Meals",
+      KITCHEN_PHONE: "+919000001690",
+      WALLET_SYSTEM_ENABLED: "TRUE",
+      WALLET_SLAB_1_MIN: 500,
+      WALLET_SLAB_1_DISC: 0.10,
+      WALLET_SLAB_2_MIN: 1000,
+      WALLET_SLAB_2_DISC: 0.15,
+      WALLET_SLAB_3_MIN: 1999,
+      WALLET_SLAB_3_DISC: 0.20,
+      KITCHEN_OPEN: "TRUE",
+      ANNOUNCEMENT_BANNER: "Fresh Harvest Specials: Hot Jowar & Ragi Rotis made live upon pickup!"
+    };
+
+    let currentUser = null;
+    let menuItems = [];
+    let cart = {};
+    let currentAuthTab = "login";
+    let expandedDescriptions = {};
+
+    let selectedRechargeAmount = 500;
+    let preAllocatedOrderId = "";
+    let preAllocatedTxnId = "";
+    let currentOrderUpiUri = "";
+    let currentWalletUpiUri = "";
+
+    let chosenPickupDate = "";
+    let chosenPickupTime = "";
+
+    let knownOrderStatusMap = {};
+    let lastSeenWalletBalance = null;
+    let audioCtxCustomer = null;
+    let deferredPrompt = null;
+
+    window.chatPollInterval = null;
+    window.syncPollInterval = null;
+    window.heartbeatInterval = null;
+
+    // PWA Install Handlers
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btnDesk = document.getElementById("btnInstallAppDesktop");
+      const btnMob = document.getElementById("btnInstallAppMobile");
+      if (btnDesk) btnDesk.classList.remove("hidden");
+      if (btnMob) btnMob.classList.remove("hidden");
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      const btnDesk = document.getElementById("btnInstallAppDesktop");
+      const btnMob = document.getElementById("btnInstallAppMobile");
+      if (btnDesk) btnDesk.classList.add("hidden");
+      if (btnMob) btnMob.classList.add("hidden");
+      showToast("App installed successfully! Welcome to Yaady's.", "success");
+    });
+
+    async function triggerPwaInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          deferredPrompt = null;
+        }
+      } else {
+        const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        if (isIos) {
+          showToast("To install: Tap Share (box with arrow), then select 'Add to Home Screen'.", "info");
+        } else {
+          showToast("App is ready. If installed, launch it from your home screen or browser menu.", "info");
+        }
       }
-    } catch (e) {}
-  }
-
-  let listenerId = localStorage.getItem('kr_listener_id');
-  if (!listenerId) {
-    listenerId = 'L_' + Math.random().toString(36).substring(2, 9);
-    localStorage.setItem('kr_listener_id', listenerId);
-  }
-
-  let allTracks = [];
-  let hourlySchedules = {};
-  let activePlaylist = [];
-  let currentIndex = 0;
-  let isPlaying = false;
-  let currentUser = JSON.parse(localStorage.getItem('kr_user') || 'null');
-  let selectedAudioFile = null;
-  let detectedDurationSec = 140;
-  let currentSeqVersion = null;
-  let lastPushVersion = null;
-  let currentActiveHour = -1;
-  let currentlyPlayingTrack = null;
-  let serverTimeOffset = 0;
-
-  const audioCache = {};
-  let activePlayer = new Audio();
-  let standbyPlayer = new Audio();
-  activePlayer.crossOrigin = "anonymous";
-  standbyPlayer.crossOrigin = "anonymous";
-  activePlayer.preload = "auto";
-  standbyPlayer.preload = "auto";
-  // 3) Keep iOS / Android audio session active in background
-  activePlayer.playsInline = true;
-  standbyPlayer.playsInline = true;
-  activePlayer.setAttribute("playsinline", "true");
-  standbyPlayer.setAttribute("playsinline", "true");
-  let isStandbyReady = false;
-
-  // Tiny silent audio payload (WAV) to keep media pipeline awake in background
-  const SILENT_WAV_BASE64 = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
-  const bgSilenceKeeper = document.getElementById('bgSilenceKeeper');
-  if (bgSilenceKeeper) {
-    bgSilenceKeeper.src = SILENT_WAV_BASE64;
-  }
-
-  // ================= DIRECT STEREO & VISUALIZER ENGINE =================
-  let audioCtx = null;
-  let sourceNode1 = null;
-  let sourceNode2 = null;
-  let limiterNode = null;
-  let analyserNode = null;
-  let freqDataArray = null;
-  let webAudioSupported = true;
-
-  const canvas = document.getElementById("visualizer-canvas");
-  const ctx = canvas.getContext("2d");
-
-  function resizeCanvas() {
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.scale(dpr, dpr);
-  }
-  window.addEventListener("resize", resizeCanvas);
-  window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 200));
-
-  function ensureAudioContext() {
-    if (audioCtx && audioCtx.state !== 'closed') {
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-      return;
     }
 
-    try {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) {
-        webAudioSupported = false;
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        const CACHE_NAME = 'yaadys-shell-v2';
+        self.addEventListener('install', (e) => { self.skipWaiting(); });
+        self.addEventListener('activate', (e) => { e.waitUntil(clients.claim()); });
+        self.addEventListener('fetch', (e) => {
+          if (e.request.method !== 'GET') return;
+          e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+        });
+      `;
+      const blob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+    }
+
+    function initCustomerAudio() {
+      if (!audioCtxCustomer) {
+        audioCtxCustomer = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtxCustomer.state === 'suspended') {
+        audioCtxCustomer.resume();
+      }
+    }
+    window.addEventListener('click', initCustomerAudio, { once: true });
+    window.addEventListener('touchstart', initCustomerAudio, { once: true });
+
+    function playCustomerChime() {
+      try {
+        initCustomerAudio();
+        if (!audioCtxCustomer) return;
+        const now = audioCtxCustomer.currentTime;
+        const osc1 = audioCtxCustomer.createOscillator();
+        const osc2 = audioCtxCustomer.createOscillator();
+        const gain = audioCtxCustomer.createGain();
+
+        osc1.type = 'sine';
+        osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(1046.50, now);
+        osc2.frequency.setValueAtTime(1567.98, now + 0.12);
+
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(audioCtxCustomer.destination);
+
+        osc1.start(now);
+        osc2.start(now + 0.12);
+        osc1.stop(now + 0.6);
+        osc2.stop(now + 0.6);
+
+        if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+      } catch (e) {}
+    }
+
+    function getNowIst() {
+      const now = new Date();
+      return new Date(now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+    }
+
+    function getIstTodayDateString() {
+      return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    }
+
+    function formatTime12Hour(time24) {
+      if (!time24) return "";
+      const [h, m] = time24.split(":").map(Number);
+      const period = h >= 12 ? "PM" : "AM";
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${period}`;
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      loadUserSession();
+      fetchConfig();
+      fetchMenu();
+      initDefaultPickupDate();
+      trackVisitorSession();
+
+      if (window.heartbeatInterval) clearInterval(window.heartbeatInterval);
+      window.heartbeatInterval = setInterval(() => {
+        if (currentUser) {
+          callBackendApi("HEARTBEAT", {
+            customerId: currentUser.customerId,
+            fullName: currentUser.fullName,
+            phone: currentUser.phone
+          });
+        }
+      }, 25000);
+
+      if (window.syncPollInterval) clearInterval(window.syncPollInterval);
+      window.syncPollInterval = setInterval(() => {
+        fetchConfig();
+        if (currentUser) {
+          refreshProfileFromBackend();
+          pollCustomerOrderProgress();
+        }
+      }, 10000);
+    });
+
+    function showToast(msg, type = "info") {
+      const c = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const bg = type === "error" ? "bg-red-800 text-white" : type === "success" ? "bg-forest-800 text-white" : "bg-stone-800 text-white";
+      toast.className = `${bg} p-4 rounded-2xl text-sm md:text-base font-bold shadow-2xl pointer-events-auto flex items-center justify-between gap-3 border border-white/20`;
+      toast.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.remove()" class="opacity-70 hover:opacity-100 text-xl">&times;</button>`;
+      c.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 4500);
+    }
+
+    async function trackVisitorSession() {
+      const hasVisited = localStorage.getItem("yaady_has_visited");
+      const isRepeat = hasVisited === "true";
+      try {
+        fetch(`${SCRIPT_URL}?action=trackVisit&isRepeat=${isRepeat}`);
+      } catch (e) {}
+      localStorage.setItem("yaady_has_visited", "true");
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getCartRequiredPrepTime() {
+      let maxItemPrep = 15;
+      for (const [id, qty] of Object.entries(cart)) {
+        const item = menuItems.find(m => m.id === id);
+        if (item && item.prepTimeMins) {
+          const itemPrep = Number(item.prepTimeMins);
+          if (itemPrep > maxItemPrep) {
+            maxItemPrep = itemPrep;
+          }
+        }
+      }
+      const bill = calculateBill();
+      if (bill.totalCount > 4) {
+        maxItemPrep += 10;
+      }
+      return maxItemPrep;
+    }
+
+    async function pollCustomerOrderProgress() {
+      if (!currentUser || !currentUser.phone) return;
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getCustomerOrders&phone=${currentUser.phone}`).then(r => r.json());
+        if (res.status === "SUCCESS" && res.orders) {
+          res.orders.forEach(order => {
+            const oId = String(order.orderId);
+            const token = oId.slice(-4);
+            const prevStatus = knownOrderStatusMap[oId];
+            const newStatus = order.orderStatus;
+
+            if (prevStatus && prevStatus !== newStatus) {
+              playCustomerChime();
+
+              if (newStatus === "Kitchen_Accepted") {
+                showToast(`✅ Payment Verified! Kitchen accepted Order #${token}.`, "success");
+              } else if (newStatus === "Preparing") {
+                showToast(`🍳 Order #${token} is now on the millet stove!`, "info");
+              } else if (newStatus === "Ready_For_Pickup") {
+                showToast(`🔥 Order #${token} is HOT & READY for counter pickup at Neknampur!`, "success");
+              }
+
+              const mBadge = document.getElementById("mobileOrderBadge");
+              const sBadge = document.getElementById("sidebarOrderBadge");
+              if (mBadge) mBadge.classList.remove("hidden");
+              if (sBadge) sBadge.classList.remove("hidden");
+
+              if (!document.getElementById("ordersModal").classList.contains("hidden")) {
+                fetchCustomerOrders();
+              }
+            }
+            knownOrderStatusMap[oId] = newStatus;
+          });
+        }
+      } catch (e) {}
+    }
+
+    function openAboutModal() {
+      document.getElementById("aboutModal").classList.remove("hidden");
+    }
+
+    function closeAboutModal() {
+      document.getElementById("aboutModal").classList.add("hidden");
+    }
+
+    // -------------------------------------------------------------
+    // INTEGRATED SCHEDULING (CART REVIEW & DESKTOP SIDEBAR)
+    // -------------------------------------------------------------
+    function initDefaultPickupDate() {
+      const istToday = getIstTodayDateString();
+      chosenPickupDate = istToday;
+      updateCartPickupConstraints();
+    }
+
+    function syncScheduling(type, val) {
+      if (type === 'date') {
+        chosenPickupDate = val;
+        updateCartPickupConstraints();
+      } else {
+        chosenPickupTime = val;
+        validateCartPickupTime();
+      }
+    }
+
+    function updateCartPickupConstraints() {
+      const istToday = getIstTodayDateString();
+      if (!chosenPickupDate || chosenPickupDate < istToday) {
+        chosenPickupDate = istToday;
+      }
+
+      const mDate = document.getElementById("cartPickupDate");
+      const dDate = document.getElementById("desktopPickupDate");
+      const mTime = document.getElementById("cartPickupTime");
+      const dTime = document.getElementById("desktopPickupTime");
+      const prepSpan1 = document.getElementById("cartPrepMinutesDisplay");
+      const prepSpan2 = document.getElementById("desktopCartPrepDisplay");
+
+      const requiredLeadMinutes = getCartRequiredPrepTime();
+      if (prepSpan1) prepSpan1.innerText = `${requiredLeadMinutes} mins`;
+      if (prepSpan2) prepSpan2.innerText = `${requiredLeadMinutes} mins`;
+
+      if (mDate) { mDate.value = chosenPickupDate; mDate.min = istToday; }
+      if (dDate) { dDate.value = chosenPickupDate; dDate.min = istToday; }
+
+      const istNow = getNowIst();
+      if (chosenPickupDate === istToday) {
+        const leadTime = new Date(istNow.getTime() + requiredLeadMinutes * 60 * 1000);
+        const minH = String(leadTime.getHours()).padStart(2, '0');
+        const minM = String(leadTime.getMinutes()).padStart(2, '0');
+        const minTimeStr = `${minH}:${minM}`;
+
+        if (mTime) { mTime.min = minTimeStr; mTime.max = "22:00"; }
+        if (dTime) { dTime.min = minTimeStr; dTime.max = "22:00"; }
+
+        if (!chosenPickupTime || chosenPickupTime < minTimeStr) {
+          chosenPickupTime = minTimeStr;
+        }
+      } else {
+        if (mTime) { mTime.min = "10:00"; mTime.max = "22:00"; }
+        if (dTime) { dTime.min = "10:00"; dTime.max = "22:00"; }
+        if (!chosenPickupTime) {
+          chosenPickupTime = "12:30";
+        }
+      }
+
+      if (mTime) mTime.value = chosenPickupTime;
+      if (dTime) dTime.value = chosenPickupTime;
+    }
+
+    function validateCartPickupTime() {
+      const istToday = getIstTodayDateString();
+      const istNow = getNowIst();
+      const requiredLeadMinutes = getCartRequiredPrepTime();
+
+      if (chosenPickupDate === istToday && chosenPickupTime) {
+        const [selH, selM] = chosenPickupTime.split(":").map(Number);
+        const selDate = new Date(istNow);
+        selDate.setHours(selH, selM, 0, 0);
+
+        const minValidTime = new Date(istNow.getTime() + requiredLeadMinutes * 60 * 1000);
+
+        if (selDate.getTime() < minValidTime.getTime()) {
+          const earliestH = String(minValidTime.getHours()).padStart(2, '0');
+          const earliestM = String(minValidTime.getMinutes()).padStart(2, '0');
+          const earliestStr = `${earliestH}:${earliestM}`;
+          chosenPickupTime = earliestStr;
+
+          const formattedEarliest = formatTime12Hour(earliestStr);
+          showToast(`Kitchen requires ${requiredLeadMinutes} mins preparation time. Earliest pickup is at ${formattedEarliest}.`, "error");
+
+          const mTime = document.getElementById("cartPickupTime");
+          const dTime = document.getElementById("desktopPickupTime");
+          if (mTime) mTime.value = earliestStr;
+          if (dTime) dTime.value = earliestStr;
+        }
+      }
+    }
+
+    // -------------------------------------------------------------
+    // STRICT LIVE VALIDATION & PRE-ORDER INITIATION
+    // -------------------------------------------------------------
+    async function initiatePreOrderCheckout() {
+      if (!currentUser) {
+        showToast("Please log in or register before scheduling pickup.", "info");
+        openAuthModal();
         return;
       }
-      audioCtx = new AudioContextClass();
 
-      sourceNode1 = audioCtx.createMediaElementSource(activePlayer);
-      sourceNode2 = audioCtx.createMediaElementSource(standbyPlayer);
-
-      limiterNode = audioCtx.createDynamicsCompressor();
-      limiterNode.threshold.setValueAtTime(-0.5, audioCtx.currentTime);
-      limiterNode.knee.setValueAtTime(0, audioCtx.currentTime);
-      limiterNode.ratio.setValueAtTime(20.0, audioCtx.currentTime);
-      limiterNode.attack.setValueAtTime(0.001, audioCtx.currentTime);
-      limiterNode.release.setValueAtTime(0.1, audioCtx.currentTime);
-
-      analyserNode = audioCtx.createAnalyser();
-      analyserNode.fftSize = 128;
-      analyserNode.smoothingTimeConstant = 0.82;
-      freqDataArray = new Uint8Array(analyserNode.frequencyBinCount);
-
-      sourceNode1.connect(limiterNode);
-      sourceNode2.connect(limiterNode);
-      limiterNode.connect(analyserNode);
-      analyserNode.connect(audioCtx.destination);
-    } catch(err) {
-      console.warn("Direct Stereo AudioContext setup:", err);
-      webAudioSupported = false;
-    }
-  }
-
-  function startHorizontalVisualizerLoop() {
-    resizeCanvas();
-
-    function renderFrame() {
-      requestAnimationFrame(renderFrame);
-      if (!canvas) return;
-
-      // Don't waste CPU when document is hidden in background
-      if (document.hidden) return;
-
-      const rect = canvas.getBoundingClientRect();
-      const width = rect.width;
-      const height = rect.height;
-      ctx.clearRect(0, 0, width, height);
-
-      let binsCount = 64;
-      let data = freqDataArray;
-
-      if (audioCtx && analyserNode && isPlaying) {
-        analyserNode.getByteFrequencyData(freqDataArray);
-        binsCount = analyserNode.frequencyBinCount;
-        data = freqDataArray;
-      } else if (isPlaying) {
-        data = new Uint8Array(binsCount);
-        for (let i = 0; i < binsCount; i++) {
-          data[i] = Math.round(50 + Math.sin(i * 0.2 + Date.now() * 0.005) * 45);
-        }
+      const cartArray = Object.entries(cart).map(([id, qty]) => ({ id, quantity: qty }));
+      if (cartArray.length === 0) {
+        showToast("Your cart is empty.", "error");
+        return;
       }
 
-      const barSpacing = 2;
-      const totalSpacing = barSpacing * (binsCount - 1);
-      const barWidth = Math.max(1, (width - totalSpacing) / binsCount);
-      const maxBarHeight = height * 0.88;
-
-      for (let i = 0; i < binsCount; i++) {
-        const amplitude = isPlaying && data ? data[i] / 255 : 0;
-        const barHeight = Math.max(2, amplitude * maxBarHeight);
-        const x = i * (barWidth + barSpacing);
-        const y = height - barHeight;
-
-        const opacity = isPlaying ? Math.max(0.2, amplitude * 0.95) : 0.08;
-        ctx.fillStyle = `rgba(0, 210, 255, ${opacity})`;
-        ctx.fillRect(x, y, barWidth, barHeight);
+      validateCartPickupTime();
+      if (!chosenPickupTime) {
+        showToast("Please specify your desired pickup time.", "error");
+        return;
       }
 
-      ctx.beginPath();
-      ctx.moveTo(0, height - 1);
-      ctx.lineTo(width, height - 1);
-      ctx.strokeStyle = isPlaying ? "rgba(0, 210, 255, 0.4)" : "rgba(255, 255, 255, 0.08)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
+      const btnDesk = document.getElementById("desktopCheckoutBtn");
+      const btnMob = document.getElementById("mobileCheckoutBtn");
+      if (btnDesk) btnDesk.disabled = true;
+      if (btnMob) btnMob.disabled = true;
 
-    renderFrame();
-  }
+      showToast("Verifying kitchen & menu availability...", "info");
 
-  // 3) Keep radio playing in background when minimized or window visibility changes
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      if (isPlaying) {
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-        if (activePlayer.paused) {
-          activePlayer.play().catch(() => {});
-        }
-      }
-    } else {
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-      resizeCanvas();
-    }
-  });
+      try {
+        const validityRes = await callBackendApi("CHECK_CART_VALIDITY", { cartItems: cartArray });
 
-  window.addEventListener('load', () => {
-    requestAppFullscreen();
-    fetchStationData();
-    renderAuth();
-    startHorizontalVisualizerLoop();
-
-    sendHeartbeat();
-    setInterval(sendHeartbeat, 20000);
-    setInterval(checkLiveSynchronization, 4000);
-
-    const unlockAudioAndFullscreen = () => {
-      requestAppFullscreen();
-      ensureAudioContext();
-      if (bgSilenceKeeper && isPlaying) {
-        bgSilenceKeeper.play().catch(() => {});
-      }
-      window.removeEventListener('click', unlockAudioAndFullscreen);
-      window.removeEventListener('keydown', unlockAudioAndFullscreen);
-      window.removeEventListener('touchstart', unlockAudioAndFullscreen);
-    };
-    window.addEventListener('click', unlockAudioAndFullscreen);
-    window.addEventListener('keydown', unlockAudioAndFullscreen);
-    window.addEventListener('touchstart', unlockAudioAndFullscreen);
-  });
-
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.innerText = msg;
-    t.style.display = 'block';
-    setTimeout(() => { t.style.display = 'none'; }, 3200);
-  }
-
-  function formatTimeHHMMSS(dateObj) {
-    let hours = dateObj.getHours();
-    const minutes = String(dateObj.getMinutes()).padStart(2, '0');
-    const seconds = String(dateObj.getSeconds()).padStart(2, '0');
-    const ampm = hours >= 12 ? 'PM' : 'AM';
-    hours = hours % 12 || 12;
-    return `${hours}:${minutes}:${seconds} ${ampm}`;
-  }
-
-  function openAccountModal() { document.getElementById('accountModal').classList.add('open'); }
-  function closeAccountModal(e) {
-    if (!e || e.target === document.getElementById('accountModal')) {
-      document.getElementById('accountModal').classList.remove('open');
-    }
-  }
-
-  function openScheduleModal() {
-    renderScheduleTimeline();
-    document.getElementById('scheduleModal').classList.add('open');
-  }
-  function closeScheduleModal(e) {
-    if (!e || e.target === document.getElementById('scheduleModal')) {
-      document.getElementById('scheduleModal').classList.remove('open');
-    }
-  }
-
-  function renderScheduleTimeline() {
-    const box = document.getElementById('scheduleTimelineList');
-    const nowHour = new Date(Date.now() + serverTimeOffset).getHours();
-    let html = '';
-
-    for (let h = 0; h <= 23; h++) {
-      const slot = hourlySchedules[String(h)];
-      const hasScheduledTracks = slot && slot.trackIds && slot.trackIds.length > 0;
-      const name = (hasScheduledTracks && slot.name && slot.name.trim() !== '') 
-        ? slot.name 
-        : (hasScheduledTracks ? `Sequential Program (${slot.trackIds.length} audios)` : 'Random Plays (Continuous Live Music)');
-      const formattedTime = (h % 12 || 12) + ':00 ' + (h >= 12 ? 'PM' : 'AM') + ' – ' + ((h + 1) % 12 || 12) + ':00 ' + ((h + 1) >= 12 && (h + 1) < 24 ? 'PM' : 'AM');
-      const isCurrent = (h === nowHour);
-
-      html += `
-        <div class="sched-card ${isCurrent ? 'active-now' : ''}">
-          <div>
-            <div style="font-size:0.75rem; color:var(--subtext);">${formattedTime} ${isCurrent ? '• <span style="color:var(--green); font-weight:700;">LIVE ON AIR</span>' : ''}</div>
-            <div style="font-size:0.92rem; font-weight:700; color:#fff; margin-top:2px;">${escapeHtml(name)}</div>
-          </div>
-          <i class="fa-solid fa-radio" style="color:${isCurrent ? 'var(--accent)' : 'var(--subtext)'}; font-size:1.1rem;"></i>
-        </div>
-      `;
-    }
-    box.innerHTML = html;
-  }
-
-  async function sendHeartbeat() {
-    try {
-      const res = await fetch(BACKEND_URL, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: "heartbeat",
-          listenerId,
-          username: currentUser ? currentUser.username : "FM Listener",
-          isPlaying
-        })
-      });
-      const data = await res.json();
-      if (data.success && typeof data.activeCount === 'number') {
-        const count = isPlaying ? Math.max(1, data.activeCount) : data.activeCount;
-        document.getElementById('liveListenerCountDisplay').innerText = `${count}`;
-      }
-    } catch(err) {}
-  }
-
-  // 2) Every audio in the hourly slots is played in sequence they are allotted
-  function getSynchronizedCurrentTrackIndex(playlist) {
-    if (!playlist || playlist.length === 0) return { index: 0, seekSec: 0 };
-
-    const now = new Date(Date.now() + serverTimeOffset);
-    const elapsedSecInHour = (now.getMinutes() * 60) + now.getSeconds();
-
-    let cumulativeSec = 0;
-    for (let i = 0; i < playlist.length; i++) {
-      const duration = playlist[i].durationSec || 140;
-      if (elapsedSecInHour >= cumulativeSec && elapsedSecInHour < (cumulativeSec + duration)) {
-        return { index: i, seekSec: elapsedSecInHour - cumulativeSec };
-      }
-      cumulativeSec += duration;
-    }
-
-    // Wrap around sequentially if total list finishes before 60 minutes
-    const totalPlaylistDuration = cumulativeSec || 1;
-    const loopSec = elapsedSecInHour % totalPlaylistDuration;
-    let wrapCumulative = 0;
-    for (let i = 0; i < playlist.length; i++) {
-      const duration = playlist[i].durationSec || 140;
-      if (loopSec >= wrapCumulative && loopSec < (wrapCumulative + duration)) {
-        return { index: i, seekSec: loopSec - wrapCumulative };
-      }
-      wrapCumulative += duration;
-    }
-
-    return { index: 0, seekSec: 0 };
-  }
-
-  // Resolves playlist retaining strict allotment sequence
-  function resolveCurrentHourPlaylist() {
-    const now = new Date(Date.now() + serverTimeOffset);
-    const hour = now.getHours();
-    currentActiveHour = hour;
-
-    const slotBadge = document.getElementById('currentSlotDisplay');
-    const slot = hourlySchedules[String(hour)];
-
-    if (slot && slot.trackIds && slot.trackIds.length > 0) {
-      const scheduled = [];
-      // Strictly maintain the order in which admin allotted tracks
-      slot.trackIds.forEach(id => {
-        const found = allTracks.find(t => t.fileId === id && t.approvalStatus === "approved");
-        if (found) scheduled.push(found);
-      });
-
-      if (scheduled.length > 0) {
-        const slotName = slot.name && slot.name.trim() !== '' ? slot.name : `${hour % 12 || 12} ${hour >= 12 ? 'PM' : 'AM'} Scheduled Slot`;
-        slotBadge.innerText = `Scheduled Play (Sequential): ${slotName}`;
-        return scheduled;
-      }
-    }
-
-    // Unscheduled hours play Random Plays in fixed sequential library order
-    const randomApproved = allTracks.filter(t => t.approvalStatus === "approved" && t.category === "Random Plays");
-    slotBadge.innerText = `Random Plays (Live Sequence)`;
-    if (randomApproved.length > 0) return randomApproved;
-
-    const approved = allTracks.filter(t => t.approvalStatus === "approved");
-    return approved.length > 0 ? approved : allTracks;
-  }
-
-  async function fetchStationData() {
-    try {
-      const res = await fetch(`${BACKEND_URL}?action=getStationData`);
-      const data = await res.json();
-      if (data.success) {
-        if (data.serverTime) serverTimeOffset = data.serverTime - Date.now();
-        allTracks = data.tracks || [];
-        hourlySchedules = data.hourly || {};
-
-        if (data.settings) {
-          currentSeqVersion = data.settings.seq_version || currentSeqVersion;
-          lastPushVersion = data.settings.push_version || lastPushVersion;
+        if (validityRes.status === "KITCHEN_CLOSED" || !validityRes.kitchenOpen) {
+          showToast("Kitchen is currently closed for orders. Please check back later.", "error");
+          if (btnDesk) btnDesk.disabled = false;
+          if (btnMob) btnMob.disabled = false;
+          return;
         }
 
-        activePlaylist = resolveCurrentHourPlaylist();
+        if (validityRes.hasSoldOutItems) {
+          const removedNames = validityRes.unavailableItems.map(i => i.name).join(", ");
+          validityRes.unavailableItems.forEach(i => delete cart[i.id]);
+          updateCartUi();
+          updateCartPickupConstraints();
 
-        if (activePlaylist.length > 0) {
-          document.getElementById('stationLoadingPill').style.display = 'none';
-          document.getElementById('radioPowerBtn').style.display = 'block';
+          showToast(`Removed sold out items: ${removedNames}`, "error");
 
-          const syncState = getSynchronizedCurrentTrackIndex(activePlaylist);
-          currentIndex = syncState.index;
-          playCurrentTrackImmediate(syncState.seekSec);
-        } else {
-          document.getElementById('stationLoadingPill').innerHTML = `<span>FM library is getting ready...</span>`;
-        }
-      }
-    } catch(e) {
-      setTimeout(fetchStationData, 4000);
-    }
-  }
-
-  async function checkLiveSynchronization() {
-    const now = new Date(Date.now() + serverTimeOffset);
-    const currentHour = now.getHours();
-
-    if (currentActiveHour !== -1 && currentHour !== currentActiveHour) {
-      currentActiveHour = currentHour;
-      activePlaylist = resolveCurrentHourPlaylist();
-      const syncState = getSynchronizedCurrentTrackIndex(activePlaylist);
-      currentIndex = syncState.index;
-      if (isPlaying && activePlaylist.length > 0) {
-        playCurrentTrackImmediate(syncState.seekSec);
-      }
-      return;
-    }
-
-    try {
-      const res = await fetch(`${BACKEND_URL}?action=getStationData`);
-      const data = await res.json();
-      if (data.success && data.settings) {
-        if (data.serverTime) serverTimeOffset = data.serverTime - Date.now();
-
-        if (data.settings.push_version && data.settings.push_version !== lastPushVersion) {
-          lastPushVersion = data.settings.push_version;
-          const pushedFileId = data.settings.pushed_track;
-          const target = allTracks.find(t => t.fileId === pushedFileId);
-          if (target) {
-            showToast("Priority Broadcast: " + target.title);
-            activePlaylist = [target, ...resolveCurrentHourPlaylist()];
-            currentIndex = 0;
-            playCurrentTrackImmediate(0);
+          if (Object.keys(cart).length === 0) {
+            closeMobileCartDrawer();
+            if (btnDesk) btnDesk.disabled = true;
+            if (btnMob) btnMob.disabled = true;
             return;
           }
+
+          showToast("Cart updated with available items. Please review and tap Proceed to Pay again.", "info");
+          if (btnDesk) btnDesk.disabled = false;
+          if (btnMob) btnMob.disabled = false;
+          return;
         }
 
-        if (currentSeqVersion && data.settings.seq_version !== currentSeqVersion) {
-          currentSeqVersion = data.settings.seq_version;
-          allTracks = data.tracks || [];
-          hourlySchedules = data.hourly || {};
-          activePlaylist = resolveCurrentHourPlaylist();
-          const syncState = getSynchronizedCurrentTrackIndex(activePlaylist);
-          currentIndex = syncState.index;
-          if (isPlaying && activePlaylist.length > 0) {
-            playCurrentTrackImmediate(syncState.seekSec);
-          }
-        }
-      }
-    } catch(err) {}
-  }
+        const bill = calculateBill();
+        closeMobileCartDrawer();
 
-  async function resolveTrackAudio(track) {
-    if (!track) return null;
-    if (audioCache[track.fileId]) return audioCache[track.fileId];
+        preAllocatedOrderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
+        const token = preAllocatedOrderId.slice(-4);
+        const formattedPickupTime = formatTime12Hour(chosenPickupTime);
 
-    try {
-      const res = await fetch(`${BACKEND_URL}?action=streamAudio&fileId=${encodeURIComponent(track.fileId)}`);
-      const data = await res.json();
-      if (data.success && data.dataUri) {
-        audioCache[track.fileId] = data.dataUri;
-        return data.dataUri;
-      }
-    } catch(err) {}
-    return track.streamUrl;
-  }
+        document.getElementById("checkoutOrderTokenDisplay").innerText = `TOKEN #${token}`;
+        document.getElementById("checkoutScheduledSummary").innerText = `Pickup: ${chosenPickupDate} at ${formattedPickupTime} (${getCartRequiredPrepTime()} mins prep)`;
+        document.getElementById("checkoutFinalAmount").innerText = `₹${bill.finalPayable}`;
 
-  function setupPlayerEvents(player) {
-    player.addEventListener('timeupdate', () => {
-      if (player.duration && (player.duration - player.currentTime <= 4) && !isStandbyReady) {
-        prepareStandbyTrack();
-      }
-    });
-    player.addEventListener('ended', () => { advanceTrackInstantly(); });
-    player.addEventListener('error', () => { if (isPlaying) advanceTrackInstantly(); });
-  }
-
-  setupPlayerEvents(activePlayer);
-  setupPlayerEvents(standbyPlayer);
-
-  // 2) Advance in strict sequential index order
-  async function prepareStandbyTrack() {
-    if (activePlaylist.length === 0) return;
-    const nextIdx = (currentIndex + 1) % activePlaylist.length;
-    const nextTrack = activePlaylist[nextIdx];
-    const src = await resolveTrackAudio(nextTrack);
-    if (src) {
-      standbyPlayer.src = src;
-      standbyPlayer.load();
-      standbyPlayer._trackRef = nextTrack;
-      isStandbyReady = true;
-    }
-  }
-
-  async function advanceTrackInstantly() {
-    if (activePlaylist.length === 0) return;
-    currentIndex = (currentIndex + 1) % activePlaylist.length;
-
-    const temp = activePlayer;
-    activePlayer = standbyPlayer;
-    standbyPlayer = temp;
-    isStandbyReady = false;
-
-    currentlyPlayingTrack = activePlayer._trackRef || activePlaylist[currentIndex];
-
-    if (!activePlayer.src || activePlayer.src === "") {
-      const src = await resolveTrackAudio(currentlyPlayingTrack);
-      activePlayer.src = src;
-      activePlayer._trackRef = currentlyPlayingTrack;
-    }
-
-    ensureAudioContext();
-
-    activePlayer.play().catch(e => console.warn(e));
-    updateMediaSession();
-    updateTunerUI(currentlyPlayingTrack);
-  }
-
-  async function playCurrentTrackImmediate(seekSec = 0) {
-    if (!activePlaylist || activePlaylist.length === 0) return;
-    const track = activePlaylist[currentIndex];
-    const audioSource = await resolveTrackAudio(track);
-
-    activePlayer.src = audioSource;
-    activePlayer._trackRef = track;
-    currentlyPlayingTrack = track;
-    updateTunerUI(currentlyPlayingTrack);
-
-    ensureAudioContext();
-
-    const playPromise = activePlayer.play();
-    isPlaying = true;
-    sendHeartbeat();
-
-    // 3) Keep background playback awake
-    if (bgSilenceKeeper) {
-      bgSilenceKeeper.play().catch(() => {});
-    }
-
-    if (playPromise !== undefined) {
-      playPromise.then(() => {
-        if (seekSec > 0 && activePlayer.duration && seekSec < activePlayer.duration) {
-          activePlayer.currentTime = seekSec;
-        }
-        isStandbyReady = false;
-        prepareStandbyTrack();
-        updateMediaSession();
-        updateTunerUI(currentlyPlayingTrack);
-      }).catch(err => {
-        isPlaying = false;
-        updateTunerUI(currentlyPlayingTrack);
-        showToast("Tap power switch to join live broadcast.");
-      });
-    }
-  }
-
-  function toggleRadio() {
-    if (activePlaylist.length === 0) return;
-
-    ensureAudioContext();
-    requestAppFullscreen();
-
-    if (isPlaying) {
-      activePlayer.pause();
-      standbyPlayer.pause();
-      if (bgSilenceKeeper) bgSilenceKeeper.pause();
-      isPlaying = false;
-      sendHeartbeat();
-      updateTunerUI(currentlyPlayingTrack);
-      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = "paused";
-    } else {
-      const syncState = getSynchronizedCurrentTrackIndex(activePlaylist);
-      currentIndex = syncState.index;
-
-      const playPromise = activePlayer.play();
-      isPlaying = true;
-      updateTunerUI(currentlyPlayingTrack);
-      sendHeartbeat();
-
-      if (bgSilenceKeeper) {
-        bgSilenceKeeper.play().catch(() => {});
-      }
-
-      if (playPromise !== undefined) {
-        playPromise.then(() => {
-          if (syncState.seekSec > 0 && activePlayer.duration && syncState.seekSec < activePlayer.duration) {
-            activePlayer.currentTime = syncState.seekSec;
-          }
-          updateMediaSession();
-          prepareStandbyTrack();
-        }).catch(err => {
-          resolveTrackAudio(currentlyPlayingTrack || activePlaylist[currentIndex]).then(src => {
-            activePlayer.src = src;
-            activePlayer.play().catch(() => {});
+        try {
+          callBackendApi("INITIATE_PRE_ORDER", {
+            preAllocatedOrderId: preAllocatedOrderId,
+            customerId: currentUser.customerId,
+            customerName: currentUser.fullName,
+            customerPhone: currentUser.phone,
+            items: bill.itemsDetail,
+            totalItemsCount: bill.totalCount,
+            subtotal: bill.subtotal,
+            discountApplied: bill.discountAmount,
+            discountSlab: `${bill.discRate * 100}%`,
+            finalPayable: bill.finalPayable,
+            pickupDate: chosenPickupDate,
+            pickupTime: formattedPickupTime
           });
-        });
+        } catch (err) {
+          console.warn("Pre-order persistence deferred: ", err);
+        }
+
+        document.getElementById("checkoutModal").classList.remove("hidden");
+        togglePaymentUi();
+      } catch (err) {
+        showToast("Error communicating with kitchen. Check internet.", "error");
+      } finally {
+        if (btnDesk) btnDesk.disabled = false;
+        if (btnMob) btnMob.disabled = false;
       }
     }
-  }
 
-  function updateTunerUI(trackObj) {
-    const track = trackObj || currentlyPlayingTrack || (activePlaylist ? activePlaylist[currentIndex] : null);
-    const btn = document.getElementById('radioPowerBtn');
-    const title = document.getElementById('trackTitleDisplay');
-    const contrib = document.getElementById('trackContributorDisplay');
-    const desc = document.getElementById('trackDescDisplay');
-    const pushPointDisplay = document.getElementById('currentPushPointDisplay');
-
-    if (track) {
-      title.innerText = track.title;
-      contrib.innerText = "Curated by " + (track.contributor || "FM Voice");
-      desc.innerText = track.description || "Feel Music Radio";
-
-      const sync = getSynchronizedCurrentTrackIndex(activePlaylist);
-      const trackDur = track.durationSec || 140;
-      const nextPushInSec = Math.max(0, trackDur - sync.seekSec);
-      const nextPushDate = new Date(Date.now() + (nextPushInSec * 1000));
-      pushPointDisplay.innerText = `Next Push: ${formatTimeHHMMSS(nextPushDate)} (Length: ${Math.floor(trackDur / 60)}m ${trackDur % 60}s)`;
+    function closeCheckoutModal() {
+      document.getElementById("checkoutModal").classList.add("hidden");
     }
 
-    if (isPlaying) {
-      btn.classList.add('playing');
-    } else {
-      btn.classList.remove('playing');
-    }
-  }
+    function togglePaymentUi() {
+      const mode = document.querySelector('input[name="paymentOption"]:checked').value;
+      const upiBox = document.getElementById("upiPaymentBox");
+      const bill = calculateBill();
 
-  // 3) Background media session metadata and remote action handlers
-  function updateMediaSession() {
-    const track = currentlyPlayingTrack || activePlaylist[currentIndex];
-    if ('mediaSession' in navigator && track) {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: track.title,
-        artist: track.contributor || "FM Radio",
-        album: "Feel Music Radio",
-        artwork: [{ src: 'https://cdn-icons-png.flaticon.com/512/3075/3075906.png', sizes: '512x512', type: 'image/png' }]
-      });
-      navigator.mediaSession.playbackState = isPlaying ? "playing" : "paused";
+      if (mode === "Direct_UPI") {
+        upiBox.classList.remove("hidden");
+        const token = preAllocatedOrderId.slice(-4);
+        const txnNote = `YMR-Token-${token}`;
+        currentOrderUpiUri = `upi://pay?pa=${encodeURIComponent(appConfig.KITCHEN_UPI_ID)}&pn=${encodeURIComponent(appConfig.KITCHEN_NAME)}&am=${bill.finalPayable}&cu=INR&tn=${encodeURIComponent(txnNote)}`;
 
-      navigator.mediaSession.setActionHandler('play', () => {
-        if (!isPlaying) toggleRadio();
-      });
-      navigator.mediaSession.setActionHandler('pause', () => {
-        if (isPlaying) toggleRadio();
-      });
-      navigator.mediaSession.setActionHandler('nexttrack', () => advanceTrackInstantly());
-      navigator.mediaSession.setActionHandler('stop', () => {
-        if (isPlaying) toggleRadio();
-      });
-    }
-  }
+        const qrContainer = document.getElementById("orderUpiQr");
+        qrContainer.innerHTML = "";
+        new QRCode(qrContainer, { text: currentOrderUpiUri, width: 150, height: 150 });
 
-  function escapeHtml(str) {
-    return String(str || "").replace(/[&<>'"]/g, 
-      tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
-    );
-  }
-
-  function toggleAuthMode(m) {
-    document.getElementById('loginFormBox').style.display = m === 'login' ? 'block' : 'none';
-    document.getElementById('registerFormBox').style.display = m === 'register' ? 'block' : 'none';
-  }
-
-  function handleFileSelected(input) {
-    if (input.files && input.files[0]) {
-      selectedAudioFile = input.files[0];
-      const a = new Audio();
-      a.src = URL.createObjectURL(selectedAudioFile);
-      a.onloadedmetadata = () => { detectedDurationSec = Math.round(a.duration) || 140; };
-      const titleInput = document.getElementById('audioTitle');
-      titleInput.value = selectedAudioFile.name.replace(/\.[^/.]+$/, "");
-    }
-  }
-
-  async function submitRegister() {
-    const username = document.getElementById('regUsername').value.trim();
-    const mobile = document.getElementById('regMobile').value.trim();
-    const password = document.getElementById('regPass').value.trim();
-    if (!username || !mobile || !password) return showToast("Fill all fields");
-
-    const res = await fetch(BACKEND_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: "register", username, mobile, password })
-    });
-    const d = await res.json();
-    if (d.success) {
-      currentUser = d.user;
-      localStorage.setItem('kr_user', JSON.stringify(currentUser));
-      renderAuth();
-      showToast("Registered successfully!");
-    } else {
-      showToast(d.message || "Failed");
-    }
-  }
-
-  async function submitLogin() {
-    const mobile = document.getElementById('loginMobile').value.trim();
-    const password = document.getElementById('loginPass').value.trim();
-    const res = await fetch(BACKEND_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: "login", mobile, password })
-    });
-    const d = await res.json();
-    if (d.success) {
-      currentUser = d.user;
-      localStorage.setItem('kr_user', JSON.stringify(currentUser));
-      renderAuth();
-      showToast("Welcome back, " + currentUser.username);
-    } else {
-      showToast(d.message || "Login failed");
-    }
-  }
-
-  function logout() {
-    currentUser = null;
-    localStorage.removeItem('kr_user');
-    renderAuth();
-  }
-
-  function renderAuth() {
-    const g = document.getElementById('authGuestBox');
-    const m = document.getElementById('authMemberBox');
-    const lbl = document.getElementById('headerAccountLabel');
-
-    if (!currentUser) {
-      g.style.display = 'block'; m.style.display = 'none';
-      lbl.innerText = "Login";
-    } else {
-      g.style.display = 'none'; m.style.display = 'block';
-      lbl.innerText = currentUser.username;
-      document.getElementById('profUsername').innerText = currentUser.username;
-      document.getElementById('profMobile').innerText = currentUser.mobile;
-      const ok = currentUser.status === "approved";
-      document.getElementById('uploadAllowedSection').style.display = ok ? 'block' : 'none';
-      document.getElementById('uploadLockedSection').style.display = ok ? 'none' : 'block';
-    }
-  }
-
-  async function uploadAudio() {
-    const titleInput = document.getElementById('audioTitle');
-    const descInput = document.getElementById('audioDescription');
-    const fileInput = document.getElementById('audioFileInput');
-    const title = titleInput.value.trim();
-    const description = descInput ? descInput.value.trim() : "";
-    const btn = document.getElementById('uploadBtn');
-
-    if (!title || !selectedAudioFile) return showToast("Provide a title and select a file");
-
-    btn.disabled = true;
-    btn.innerText = "Uploading Original Quality Audio...";
-
-    const reader = new FileReader();
-    reader.onload = async function() {
-      const base64Data = reader.result.split(',')[1];
-      const res = await fetch(BACKEND_URL, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: "uploadAudio",
-          mobile: currentUser.mobile,
-          username: currentUser.username,
-          title,
-          description,
-          fileName: selectedAudioFile.name,
-          mimeType: selectedAudioFile.type || "audio/mpeg",
-          base64File: base64Data,
-          durationSec: detectedDurationSec
-        })
-      });
-      const d = await res.json();
-      btn.disabled = false;
-      btn.innerText = "Upload in Original Quality";
-      if (d.success) {
-        showToast("Audio uploaded successfully without compression!");
-        titleInput.value = "";
-        if (descInput) descInput.value = "";
-        fileInput.value = "";
-        selectedAudioFile = null;
-
-        closeAccountModal();
-        fetchStationData();
+        document.getElementById("gpayBtn").href = `gpay://upi/pay?pa=${appConfig.KITCHEN_UPI_ID}&pn=${encodeURIComponent(appConfig.KITCHEN_NAME)}&am=${bill.finalPayable}&cu=INR&tn=${txnNote}`;
+        document.getElementById("phonepeBtn").href = `phonepe://pay?pa=${appConfig.KITCHEN_UPI_ID}&pn=${encodeURIComponent(appConfig.KITCHEN_NAME)}&am=${bill.finalPayable}&cu=INR&tn=${txnNote}`;
+        document.getElementById("paytmBtn").href = `paytmmp://pay?pa=${appConfig.KITCHEN_UPI_ID}&pn=${encodeURIComponent(appConfig.KITCHEN_NAME)}&am=${bill.finalPayable}&cu=INR&tn=${txnNote}`;
       } else {
-        showToast(d.message || "Upload failed");
+        upiBox.classList.add("hidden");
       }
-    };
-    reader.readAsDataURL(selectedAudioFile);
-  }
-  
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js")
-        .then((reg) => console.log("Service Worker registered:", reg.scope))
-        .catch((err) => console.warn("Service Worker registration failed:", err));
-    });
-  }
-</script>
+    }
 
+    function launchUpiDirectIntent() {
+      if (currentOrderUpiUri) window.location.href = currentOrderUpiUri;
+    }
+
+    // -------------------------------------------------------------
+    // SUBMIT FINAL PAYMENT CONFIRMATION
+    // -------------------------------------------------------------
+    async function submitFinalPaymentConfirmation() {
+      const bill = calculateBill();
+      const mode = document.querySelector('input[name="paymentOption"]:checked').value;
+      let utr = "";
+
+      if (mode === "Wallet") {
+        if (Number(currentUser.walletBalance) < bill.finalPayable) {
+          showToast("Insufficient Wallet Balance. Top up or choose Direct UPI.", "error");
+          return;
+        }
+      } else {
+        utr = document.getElementById("orderUtrInput").value.trim();
+        if (!/^\d{12}$/.test(utr)) {
+          showToast("Valid 12-digit UPI UTR is mandatory.", "error");
+          return;
+        }
+      }
+
+      const btn = document.getElementById("placeOrderBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-spin inline-block mr-1">◌</span> Verifying...`;
+
+      const payload = {
+        orderId: preAllocatedOrderId,
+        customerId: currentUser.customerId,
+        paymentMode: mode,
+        utrNumber: utr,
+        finalPayable: bill.finalPayable
+      };
+
+      try {
+        const res = await callBackendApi("SUBMIT_FINAL_PAYMENT", payload);
+        if (res.status === "SUCCESS") {
+          cart = {};
+          updateCartUi();
+          closeCheckoutModal();
+          showToast(`Order Token #${preAllocatedOrderId.slice(-4)} Confirmed!`, "success");
+          knownOrderStatusMap[preAllocatedOrderId] = res.orderStatus;
+          openOrdersModal();
+          refreshProfileFromBackend();
+        } else {
+          showToast(res.message, "error");
+        }
+      } catch (err) {
+        showToast("Payment confirmation error. Check connection.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>Confirm & Verify</span><i data-lucide="check-circle" class="w-5 h-5"></i>`;
+        lucide.createIcons();
+      }
+    }
+
+    // -------------------------------------------------------------
+    // WALLET RECHARGE & CLAIMS
+    // -------------------------------------------------------------
+    function openWallet() {
+      if (!currentUser) {
+        showToast("Please sign in to access your wallet.", "info");
+        openAuthModal();
+        return;
+      }
+      const modal = document.getElementById("walletModal");
+      modal.classList.remove("hidden");
+      showWalletSection("recharge");
+      fetchWalletLedger();
+
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          selectRechargePack(selectedRechargeAmount || 500);
+        }, 50);
+      });
+    }
+
+    function closeWallet() {
+      document.getElementById("walletModal").classList.add("hidden");
+    }
+
+    function showWalletSection(type) {
+      const rSec = document.getElementById("walletRechargeSection");
+      const cSec = document.getElementById("walletClaimSection");
+      const rBtn = document.getElementById("btnShowRecharge");
+      const cBtn = document.getElementById("btnShowClaim");
+
+      if (type === "recharge") {
+        rSec.classList.remove("hidden");
+        cSec.classList.add("hidden");
+        rBtn.className = "py-3.5 px-4 rounded-2xl bg-forest-800 text-white font-extrabold text-sm md:text-base flex items-center justify-center gap-2 transition min-h-[48px]";
+        cBtn.className = "py-3.5 px-4 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-extrabold text-sm md:text-base flex items-center justify-center gap-2 transition min-h-[48px]";
+
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            selectRechargePack(selectedRechargeAmount || 500);
+          }, 50);
+        });
+      } else {
+        rSec.classList.add("hidden");
+        cSec.classList.remove("hidden");
+        cBtn.className = "py-3.5 px-4 rounded-2xl bg-forest-800 text-white font-extrabold text-sm md:text-base flex items-center justify-center gap-2 transition min-h-[48px]";
+        rBtn.className = "py-3.5 px-4 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-extrabold text-sm md:text-base flex items-center justify-center gap-2 transition min-h-[48px]";
+      }
+    }
+
+    function selectRechargePack(amount) {
+      selectedRechargeAmount = Number(amount) || 500;
+
+      [500, 1000, 2000].forEach(val => {
+        const btn = document.getElementById(`packBtn${val}`);
+        if (btn) {
+          if (val === selectedRechargeAmount) {
+            btn.className = "recharge-pack-card border-2 border-forest-800 bg-forest-800/10 ring-2 ring-forest-800 rounded-2xl p-3 text-center transition min-h-[48px]";
+          } else {
+            btn.className = "recharge-pack-card border-2 border-stone-200 bg-white rounded-2xl p-3 text-center transition hover:border-forest-800/50 min-h-[48px]";
+          }
+        }
+      });
+
+      const phoneTag = (currentUser && currentUser.phone) ? String(currentUser.phone).slice(-4) : "TOPUP";
+      const hexTag = Date.now().toString(16).slice(-4).toUpperCase();
+      preAllocatedTxnId = `WLT-${phoneTag}-${hexTag}`;
+
+      currentWalletUpiUri = `upi://pay?pa=${encodeURIComponent(appConfig.KITCHEN_UPI_ID)}&pn=${encodeURIComponent(appConfig.KITCHEN_NAME)}&am=${selectedRechargeAmount}&cu=INR&tn=${encodeURIComponent(preAllocatedTxnId)}`;
+
+      const qrContainer = document.getElementById("walletDynamicQr");
+      if (qrContainer) {
+        qrContainer.innerHTML = "";
+        try {
+          new QRCode(qrContainer, {
+            text: currentWalletUpiUri,
+            width: 160,
+            height: 160,
+            colorDark: "#1C3D2B",
+            colorLight: "#FFFFFF",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        } catch (err) {
+          setTimeout(() => {
+            qrContainer.innerHTML = "";
+            new QRCode(qrContainer, {
+              text: currentWalletUpiUri,
+              width: 160,
+              height: 160,
+              colorDark: "#1C3D2B",
+              colorLight: "#FFFFFF",
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          }, 80);
+        }
+      }
+
+      const amtDisplay = document.getElementById("walletQrAmountDisplay");
+      const tokenDisplay = document.getElementById("walletQrTokenDisplay");
+      if (amtDisplay) amtDisplay.innerText = `Amount: ₹${selectedRechargeAmount.toLocaleString('en-IN')}`;
+      if (tokenDisplay) tokenDisplay.innerText = `Token: #${preAllocatedTxnId}`;
+    }
+
+    function launchWalletRechargeIntent() {
+      if (currentWalletUpiUri) {
+        window.location.href = currentWalletUpiUri;
+      }
+    }
+
+    async function submitWalletRecharge() {
+      const utr = document.getElementById("rechargeUtrInput").value.trim();
+      if (!/^\d{12}$/.test(utr)) {
+        showToast("Enter a valid 12-digit UTR from your payment app.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("rechargeSubmitBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-spin inline-block mr-1">◌</span> Verifying...`;
+
+      try {
+        const res = await callBackendApi("SUBMIT_WALLET_RECHARGE", {
+          preAllocatedTxnId: preAllocatedTxnId,
+          phone: currentUser.phone,
+          amount: selectedRechargeAmount,
+          utrNumber: utr
+        });
+
+        if (res.status === "SUCCESS") {
+          showToast(res.message, "success");
+          document.getElementById("rechargeUtrInput").value = "";
+          fetchWalletLedger();
+          selectRechargePack(selectedRechargeAmount);
+        } else {
+          showToast(res.message, "error");
+        }
+      } catch (e) {
+        showToast("Recharge submission failed.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Submit Top-Up Verification";
+      }
+    }
+
+    async function submitWalletClaim() {
+      const amt = Number(document.getElementById("claimAmountInput").value) || 0;
+      const upi = document.getElementById("claimUpiInput").value.trim();
+      const reason = document.getElementById("claimReasonInput").value.trim();
+
+      if (!amt || amt <= 0) {
+        showToast("Enter a valid claim amount.", "error");
+        return;
+      }
+      if (!upi.includes("@")) {
+        showToast("Enter a valid UPI ID (e.g. name@bank).", "error");
+        return;
+      }
+
+      const btn = document.getElementById("claimSubmitBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-spin inline-block mr-1">◌</span> Logging...`;
+
+      try {
+        const res = await callBackendApi("SUBMIT_WALLET_CLAIM", {
+          phone: currentUser.phone,
+          amount: amt,
+          payoutUpi: upi,
+          reason: reason
+        });
+
+        if (res.status === "SUCCESS") {
+          showToast(res.message, "success");
+          currentUser.walletBalance = Number(res.newBalance) || 0;
+          saveUserSession(currentUser);
+          document.getElementById("claimAmountInput").value = "";
+          document.getElementById("claimUpiInput").value = "";
+          fetchWalletLedger();
+          showWalletSection("recharge");
+        } else {
+          showToast(res.message, "error");
+        }
+      } catch (e) {
+        showToast("Claim request failed.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Submit Balance Claim";
+      }
+    }
+
+    async function fetchWalletLedger() {
+      if (!currentUser) return;
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getWalletLedger&customerId=${currentUser.customerId}`).then(r => r.json());
+        const list = document.getElementById("walletLedgerList");
+        if (res.status === "SUCCESS" && res.transactions.length > 0) {
+          list.innerHTML = res.transactions.map(t => {
+            const isApproved = t.status === "Approved";
+            const cleanDate = new Date(t.timestamp).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric" });
+            return `
+              <div class="py-3 flex flex-col gap-1 w-full">
+                <div class="flex items-center justify-between w-full">
+                  <div>
+                    <p class="font-black text-stone-800 text-sm md:text-base">${String(t.type).replace(/_/g, ' ')}</p>
+                    <p class="text-xs text-stone-400 font-mono">${cleanDate} • Ref: ${t.utrRef || 'N/A'}</p>
+                  </div>
+                  <div class="text-right">
+                    <span class="font-black text-base ${String(t.type).includes('Credit') ? 'text-green-700' : 'text-stone-800'}">₹${Number(t.amount) || 0}</span>
+                    <p class="text-xs font-bold ${isApproved ? 'text-green-600' : 'text-amber-600'}">${t.status}</p>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("");
+          lucide.createIcons();
+        } else {
+          list.innerHTML = `<p class="text-center text-stone-400 py-4 text-xs">No transactions in ledger.</p>`;
+        }
+      } catch (e) {}
+    }
+
+    // -------------------------------------------------------------
+    // CHAT & SUPPORT
+    // -------------------------------------------------------------
+    function openLiveChat() {
+      if (!currentUser) {
+        showToast("Please log in to chat with the kitchen operator.", "info");
+        openAuthModal();
+        return;
+      }
+      document.getElementById("liveChatModal").classList.remove("hidden");
+      const dot = document.getElementById("chatUnreadDot");
+      const mDot = document.getElementById("mobileChatBadge");
+      if (dot) dot.classList.add("hidden");
+      if (mDot) mDot.classList.add("hidden");
+
+      pollChatMessages();
+      if (window.chatPollInterval) clearInterval(window.chatPollInterval);
+      window.chatPollInterval = setInterval(pollChatMessages, 6000);
+    }
+
+    function closeLiveChat() {
+      document.getElementById("liveChatModal").classList.add("hidden");
+      if (window.chatPollInterval) clearInterval(window.chatPollInterval);
+    }
+
+    async function pollChatMessages() {
+      if (!currentUser) return;
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=GET_CHAT_MESSAGES&customerId=${currentUser.customerId}`).then(r => r.json());
+        if (res.status === "SUCCESS") renderChatMessages(res.messages);
+      } catch (e) {}
+    }
+
+    function renderChatMessages(messages) {
+      const container = document.getElementById("chatMessagesContainer");
+      if (messages.length === 0) {
+        container.innerHTML = `<div class="text-center text-stone-400 text-sm py-8">No messages yet. Send a message to the kitchen desk below.</div>`;
+        return;
+      }
+
+      container.innerHTML = messages.map(m => {
+        const isMe = m.sender === "CUSTOMER";
+        const cleanTime = new Date(m.timestamp).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: true });
+        return `
+          <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+            <div class="max-w-[80%] rounded-2xl px-4 py-3 text-sm md:text-base ${isMe ? 'bg-forest-800 text-white rounded-br-xs' : 'bg-white border border-stone-200 text-stone-800 rounded-bl-xs shadow-xs'}">
+              <p>${m.text}</p>
+            </div>
+            <span class="text-[10px] text-stone-400 mt-1 px-1">${cleanTime}</span>
+          </div>
+        `;
+      }).join("");
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    async function sendChatMessageCustomer() {
+      const input = document.getElementById("chatMessageInput");
+      const text = input.value.trim();
+      if (!text || !currentUser) return;
+
+      input.value = "";
+      try {
+        await callBackendApi("SEND_CHAT_MESSAGE", {
+          customerId: currentUser.customerId,
+          customerName: currentUser.fullName,
+          sender: "CUSTOMER",
+          messageText: text
+        });
+        pollChatMessages();
+      } catch (e) {
+        showToast("Message send failed.", "error");
+      }
+    }
+
+    // -------------------------------------------------------------
+    // SANITIZED ORDER HISTORY (SIMPLIFIED LIGHTWEIGHT RECEIPT CARDS)
+    // -------------------------------------------------------------
+    function openOrdersModal() {
+      if (!currentUser) {
+        showToast("Please log in to review orders.", "info");
+        openAuthModal();
+        return;
+      }
+      document.getElementById("ordersModal").classList.remove("hidden");
+      const mBadge = document.getElementById("mobileOrderBadge");
+      const sBadge = document.getElementById("sidebarOrderBadge");
+      if (mBadge) mBadge.classList.add("hidden");
+      if (sBadge) sBadge.classList.add("hidden");
+
+      fetchCustomerOrders();
+    }
+
+    function closeOrdersModal() {
+      document.getElementById("ordersModal").classList.add("hidden");
+    }
+
+    async function fetchCustomerOrders() {
+      const container = document.getElementById("ordersListContainer");
+      container.innerHTML = `<p class="text-center text-stone-400 py-8 text-base">Loading orders...</p>`;
+
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getCustomerOrders&phone=${currentUser.phone}`).then(r => r.json());
+        if (res.status === "SUCCESS" && res.orders.length > 0) {
+          container.innerHTML = res.orders.map(order => {
+            const token = order.orderId ? String(order.orderId).slice(-4) : "0000";
+            
+            let cleanDate = "Today";
+            if (order.pickupDate) {
+              const rawDate = String(order.pickupDate).split("T")[0].trim();
+              const dateObj = new Date(rawDate + "T00:00:00+05:30");
+              cleanDate = !isNaN(dateObj.getTime())
+                ? dateObj.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric" })
+                : rawDate;
+            }
+            const cleanTime = order.pickupTime ? String(order.pickupTime).trim() : "Flexible";
+            
+            const cleanPlacedTime = order.timestamp
+              ? new Date(order.timestamp).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: true })
+              : "N/A";
+
+            const waTextUrl = `https://wa.me/919000001690?text=${encodeURIComponent("Hello Yaady's Kitchen! Inquiring regarding Order Token #" + token + " (" + order.orderId + ") placed for " + cleanDate + " at " + cleanTime + " (Total: ₹" + order.finalPayable + "). Status: " + order.orderStatus + ". Please assist.")}`;
+
+            const statusBadgeBg = order.orderStatus === 'Ready_For_Pickup' ? 'bg-green-100 text-green-800' : order.orderStatus === 'Kitchen_Accepted' ? 'bg-blue-100 text-blue-800' : order.orderStatus === 'Preparing' ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-700';
+
+            return `
+              <!-- SIMPLIFIED LIGHTWEIGHT RECEIPT CARD -->
+              <div class="bg-white border border-stone-200 rounded-2xl sm:rounded-3xl p-4 sm:p-5 space-y-3 shadow-xs hover:shadow-sm transition w-full block">
+                
+                <!-- Clean Top Header Row -->
+                <div class="flex items-center justify-between gap-2 border-b border-stone-100 pb-2.5">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-amberBrand-600 font-mono font-black text-lg">#${token}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-black ${statusBadgeBg}">
+                      ${String(order.orderStatus).replace(/_/g, ' ')}
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <a href="${waTextUrl}" target="_blank" rel="noopener noreferrer" class="w-9 h-9 bg-green-600 hover:bg-green-700 text-white rounded-xl flex items-center justify-center shadow-xs transition hover:scale-105 active:scale-95 shrink-0" title="WhatsApp Kitchen regarding this order">
+                      <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    </a>
+                    <button type="button" onclick="startOrderContextChat('${order.orderId}', '${token}')" class="w-9 h-9 bg-forest-800 hover:bg-forest-900 text-white rounded-xl flex items-center justify-center shadow-xs transition hover:scale-105 active:scale-95 shrink-0" title="Chat with Kitchen Desk">
+                      <i data-lucide="message-square" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Essential Schedule & Payment Metadata -->
+                <div class="space-y-0.5">
+                  <p class="text-forest-900 font-extrabold text-sm sm:text-base leading-snug">
+                    Pickup: ${cleanDate} • ${cleanTime}
+                  </p>
+                  <p class="text-stone-400 text-xs font-medium">
+                    Placed at ${cleanPlacedTime} • Paid via ${order.paymentMode} ${order.utrNumber && order.utrNumber !== 'WALLET_DEDUCT' ? `(Ref: ${order.utrNumber})` : ''}
+                  </p>
+                </div>
+
+                <!-- Simplified Items List -->
+                <div class="py-2.5 border-t border-b border-stone-100 space-y-1.5 text-xs sm:text-sm text-stone-700">
+                  ${(order.items || []).map(i => `
+                    <div class="flex justify-between items-center">
+                      <span class="truncate pr-2"><strong class="font-bold text-stone-900">${i.quantity}×</strong> ${i.name}</span>
+                      <span class="font-semibold text-stone-800 shrink-0">₹${(Number(i.lineTotal) || (Number(i.price) * Number(i.quantity))).toFixed(2)}</span>
+                    </div>
+                  `).join("")}
+                </div>
+
+                <!-- Compact Bill & Total Bar -->
+                <div class="pt-0.5 space-y-1">
+                  ${Number(order.discountApplied) > 0 ? `
+                  <div class="flex justify-between text-xs text-green-700 font-bold">
+                    <span>Wallet Perk Discount (${order.discountSlab || 'Perk'}):</span>
+                    <span>-₹${Number(order.discountApplied).toFixed(2)}</span>
+                  </div>` : ''}
+                  <div class="flex justify-between items-center text-sm sm:text-base font-black text-forest-900 pt-1">
+                    <span>Total Paid:</span>
+                    <span class="text-lg sm:text-xl font-black text-forest-800">₹${Number(order.finalPayable).toFixed(2)}</span>
+                  </div>
+                </div>
+
+              </div>
+            `;
+          }).join("");
+          lucide.createIcons();
+        } else {
+          container.innerHTML = `<p class="text-center text-stone-400 py-10 text-base">No orders found.</p>`;
+        }
+      } catch (e) {
+        container.innerHTML = `<p class="text-center text-red-500 py-6 text-base">Failed to load orders.</p>`;
+      }
+    }
+
+    function startOrderContextChat(orderId, token) {
+      closeOrdersModal();
+      openLiveChat();
+      const input = document.getElementById("chatMessageInput");
+      if (input) {
+        const orderToken = token || String(orderId).slice(-4);
+        input.value = `[Inquiry for Order Token #${orderToken}] `;
+        input.focus();
+      }
+    }
+
+    // -------------------------------------------------------------
+    // MENU RENDERING & CART ENGINE
+    // -------------------------------------------------------------
+    let currentCategory = "ALL";
+    function filterCategory(cat) {
+      currentCategory = cat;
+      const pills = document.querySelectorAll(".category-pill");
+      pills.forEach(el => {
+        const text = el.innerText.trim().toLowerCase();
+        const isMatch = (cat === 'ALL' && text.includes('all')) ||
+                        (cat === 'Millet Rotis' && text.includes('rotis')) ||
+                        (cat === 'Combo Meals' && text.includes('combo')) ||
+                        (cat === 'Curries & Sides' && text.includes('curries')) ||
+                        (cat === 'Specials' && text.includes('specials'));
+
+        if (isMatch) {
+          el.className = "category-pill active px-4 py-3 text-sm md:text-base rounded-2xl whitespace-nowrap bg-forest-800 text-white border border-transparent font-black shadow-sm transition min-h-[48px]";
+        } else {
+          el.className = "category-pill px-4 py-3 text-sm md:text-base rounded-2xl whitespace-nowrap bg-white text-stone-700 border border-stone-200 font-extrabold hover:bg-stone-50 transition min-h-[48px]";
+        }
+      });
+      renderMenu();
+    }
+
+    function toggleDescription(itemId) {
+      expandedDescriptions[itemId] = !expandedDescriptions[itemId];
+      const descEl = document.getElementById(`desc-${itemId}`);
+      const btnEl = document.getElementById(`desc-btn-${itemId}`);
+      const item = menuItems.find(m => m.id === itemId);
+
+      if (descEl && btnEl && item) {
+        if (expandedDescriptions[itemId]) {
+          descEl.innerText = item.description;
+          btnEl.innerText = "Read less";
+        } else {
+          descEl.innerText = item.description.substring(0, 75) + "...";
+          btnEl.innerText = "Read more";
+        }
+      }
+    }
+
+    function renderMenu() {
+      const container = document.getElementById("menuContainer");
+      const search = document.getElementById("searchInput").value.toLowerCase();
+
+      const filtered = menuItems.filter(item => {
+        const matchesCat = currentCategory === "ALL" || item.category === currentCategory;
+        const matchesSearch = String(item.name).toLowerCase().includes(search) || String(item.description).toLowerCase().includes(search) || String(item.milletType).toLowerCase().includes(search);
+        return matchesCat && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-2 text-center py-16 text-stone-400 text-base">No wholesome meals match your search.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const qty = cart[item.id] || 0;
+        const isSoldOut = !item.available;
+        const isLongDesc = item.description && item.description.length > 75;
+        const isExpanded = !!expandedDescriptions[item.id];
+        const displayDesc = isLongDesc && !isExpanded ? item.description.substring(0, 75) + "..." : item.description;
+
+        return `
+          <div class="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-sm flex flex-col justify-between hover:shadow-md transition w-full ${isSoldOut ? 'opacity-60' : ''}">
+            <div class="relative h-48 w-full bg-stone-100 overflow-hidden">
+              <img src="${item.image}" alt="${item.name}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=600';" class="w-full h-full object-cover" />
+              <span class="absolute top-3.5 left-3.5 px-3.5 py-1 bg-forest-900/85 backdrop-blur-md text-amber-300 font-black text-xs rounded-xl uppercase tracking-wider">
+                ${item.milletType}
+              </span>
+              ${isSoldOut ? `
+                <div class="absolute inset-0 bg-black/60 flex items-center justify-center text-white font-black text-base tracking-widest uppercase">
+                  Sold Out for Now
+                </div>
+              ` : ''}
+            </div>
+            
+            <div class="p-5 flex-1 flex flex-col justify-between w-full">
+              <div>
+                <div class="flex justify-between items-start gap-2">
+                  <h4 class="font-black text-forest-900 text-lg md:text-xl leading-snug">${item.name}</h4>
+                  <span class="font-black text-2xl text-stone-900">₹${item.price}</span>
+                </div>
+                <div class="text-sm text-stone-500 mt-2">
+                  <span id="desc-${item.id}">${displayDesc}</span>
+                  ${isLongDesc ? `
+                    <button type="button" id="desc-btn-${item.id}" onclick="toggleDescription('${item.id}')" class="text-amberBrand-600 font-extrabold text-xs ml-1 hover:underline focus:outline-none">
+                      ${isExpanded ? 'Read less' : 'Read more'}
+                    </button>
+                  ` : ''}
+                </div>
+                <div class="mt-3 text-xs md:text-sm text-stone-400 font-extrabold flex items-center justify-between">
+                  <span>${item.nutrition}</span>
+                  <span class="text-forest-800 font-bold">⏱️ ${item.prepTimeMins || 15}m prep</span>
+                </div>
+              </div>
+
+              <div class="mt-5 pt-3.5 border-t border-stone-100 flex items-center justify-between w-full">
+                <span class="text-xs md:text-sm font-extrabold text-green-700 bg-green-50 px-3 py-1 rounded-xl">Millet Certified</span>
+                
+                ${isSoldOut ? `
+                  <button disabled class="px-5 py-2.5 bg-stone-200 text-stone-400 font-black text-sm rounded-2xl cursor-not-allowed min-h-[44px]">Unavailable</button>
+                ` : qty === 0 ? `
+                  <button onclick="addToCart('${item.id}')" class="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-forest-900 font-black text-base rounded-2xl transition shadow min-h-[48px]">
+                    Add +
+                  </button>
+                ` : `
+                  <div class="flex items-center gap-3 bg-stone-100 rounded-2xl px-3 py-2 min-h-[48px]">
+                    <button onclick="changeQty('${item.id}', -1)" class="w-8 h-8 rounded-xl bg-white flex items-center justify-center font-black text-stone-700 shadow-xs">-</button>
+                    <span class="font-black text-base text-forest-900 px-1.5">${qty}</span>
+                    <button onclick="changeQty('${item.id}', 1)" class="w-8 h-8 rounded-xl bg-white flex items-center justify-center font-black text-stone-700 shadow-xs">+</button>
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addToCart(itemId) {
+      if (!currentUser) {
+        showToast("Please register or log in before creating an order.", "info");
+        openAuthModal();
+        return;
+      }
+      cart[itemId] = (cart[itemId] || 0) + 1;
+      updateCartUi();
+      updateCartPickupConstraints();
+    }
+
+    function changeQty(itemId, delta) {
+      if (!cart[itemId]) return;
+      cart[itemId] += delta;
+      if (cart[itemId] <= 0) delete cart[itemId];
+      updateCartUi();
+      updateCartPickupConstraints();
+    }
+
+    function getDiscountRate() {
+      if (!currentUser || String(appConfig.WALLET_SYSTEM_ENABLED).toUpperCase() !== "TRUE") return 0;
+      const bal = Number(currentUser.walletBalance) || 0;
+      if (bal >= Number(appConfig.WALLET_SLAB_3_MIN)) return Number(appConfig.WALLET_SLAB_3_DISC);
+      if (bal >= Number(appConfig.WALLET_SLAB_2_MIN)) return Number(appConfig.WALLET_SLAB_2_DISC);
+      if (bal >= Number(appConfig.WALLET_SLAB_1_MIN)) return Number(appConfig.WALLET_SLAB_1_DISC);
+      return 0;
+    }
+
+    function calculateBill() {
+      let subtotal = 0;
+      let totalCount = 0;
+      const itemsDetail = [];
+
+      for (const [id, qty] of Object.entries(cart)) {
+        const item = menuItems.find(m => m.id === id);
+        if (item) {
+          const itemPrice = Number(item.price) || 0;
+          subtotal += itemPrice * qty;
+          totalCount += qty;
+          itemsDetail.push({ id: item.id, name: item.name, price: itemPrice, quantity: qty, lineTotal: itemPrice * qty });
+        }
+      }
+
+      const discRate = getDiscountRate();
+      const discountAmount = Math.round(subtotal * discRate);
+      const finalPayable = Math.max(0, subtotal - discountAmount);
+
+      return { subtotal, discountAmount, discRate, finalPayable, totalCount, itemsDetail };
+    }
+
+    function updateCartUi() {
+      renderMenu();
+      const bill = calculateBill();
+
+      document.getElementById("desktopCartBadge").innerText = `${bill.totalCount} items`;
+      const mobBadge = document.getElementById("mobileCartCounter");
+      if (bill.totalCount > 0) {
+        mobBadge.classList.remove("hidden");
+        mobBadge.innerText = bill.totalCount;
+      } else {
+        mobBadge.classList.add("hidden");
+      }
+
+      document.getElementById("desktopCheckoutBtn").disabled = (bill.totalCount === 0);
+
+      const renderItemList = (containerId) => {
+        const el = document.getElementById(containerId);
+        if (bill.totalCount === 0) {
+          el.innerHTML = `<div class="text-center py-10 text-stone-400 text-base">Your basket is empty.</div>`;
+          return;
+        }
+        el.innerHTML = bill.itemsDetail.map(i => `
+          <div class="py-3 flex items-center justify-between w-full">
+            <div>
+              <p class="font-black text-stone-800 text-base">${i.name}</p>
+              <p class="text-xs text-stone-400">₹${i.price} × ${i.quantity}</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="font-black text-base text-forest-900 mr-2">₹${i.lineTotal}</span>
+              <button onclick="changeQty('${i.id}', -1)" class="w-7 h-7 bg-stone-100 rounded-lg text-sm font-black text-stone-600 min-h-[36px] min-w-[36px] flex items-center justify-center">-</button>
+              <button onclick="changeQty('${i.id}', 1)" class="w-7 h-7 bg-stone-100 rounded-lg text-sm font-black text-stone-600 min-h-[36px] min-w-[36px] flex items-center justify-center">+</button>
+            </div>
+          </div>
+        `).join("");
+      };
+
+      renderItemList("desktopCartItems");
+      renderItemList("mobileCartItems");
+
+      const renderBilling = (containerId) => {
+        const el = document.getElementById(containerId);
+        if (bill.totalCount === 0) {
+          el.innerHTML = "";
+          return;
+        }
+        el.innerHTML = `
+          <div class="flex justify-between w-full">
+            <span>Item Subtotal</span>
+            <span class="font-bold text-stone-800">₹${bill.subtotal}</span>
+          </div>
+          ${bill.discRate > 0 ? `
+            <div class="flex justify-between text-green-700 font-black w-full">
+              <span>Wallet Discount (${bill.discRate * 100}%)</span>
+              <span>-₹${bill.discountAmount}</span>
+            </div>
+          ` : ''}
+          <div class="flex justify-between border-t border-stone-100 pt-3 text-lg md:text-xl font-black text-forest-900 w-full">
+            <span>Payable Total</span>
+            <span>₹${bill.finalPayable}</span>
+          </div>
+        `;
+      };
+
+      renderBilling("desktopCartBilling");
+      renderBilling("mobileCartBilling");
+    }
+
+    function updateDiscountGauge() {
+      const bal = currentUser ? Number(currentUser.walletBalance) || 0 : 0;
+      const banner = document.getElementById("discountBannerTitle");
+      const sub = document.getElementById("discountBannerSub");
+      const perkPill = document.getElementById("currentPerkPill");
+
+      if (bal >= appConfig.WALLET_SLAB_3_MIN) {
+        banner.innerText = "Elite 20% Wallet Perk Active!";
+        sub.innerText = "Maximum tier unlocked. 20% discount on all rotis & meals.";
+        if (perkPill) perkPill.innerText = "20% Top-Tier Discount Active";
+      } else if (bal >= appConfig.WALLET_SLAB_2_MIN) {
+        const diff = appConfig.WALLET_SLAB_3_MIN - bal;
+        banner.innerText = "15% Mid-Tier Discount Active!";
+        sub.innerText = `Add ₹${diff} more to wallet to unlock 20% savings.`;
+        if (perkPill) perkPill.innerText = "15% Mid-Tier Discount Active";
+      } else if (bal >= appConfig.WALLET_SLAB_1_MIN) {
+        const diff = appConfig.WALLET_SLAB_2_MIN - bal;
+        banner.innerText = "10% Starter Discount Active!";
+        sub.innerText = `Add ₹${diff} more to wallet to unlock 15% savings.`;
+        if (perkPill) perkPill.innerText = "10% Starter Discount Active";
+      } else {
+        const diff = appConfig.WALLET_SLAB_1_MIN - bal;
+        banner.innerText = "Prepay & Save up to 20%";
+        sub.innerText = `Recharge ₹${diff > 0 ? diff : 500} to activate instant discounts.`;
+        if (perkPill) perkPill.innerText = "Standard Price (0% Discount)";
+      }
+    }
+
+    function showForgotPasswordView() {
+      document.getElementById("authForm").classList.add("hidden");
+      document.getElementById("authTabSwitcher").classList.add("hidden");
+      document.getElementById("forgotPasswordContainer").classList.remove("hidden");
+      document.getElementById("authTitle").innerText = "Password Help";
+      document.getElementById("authSubtitle").innerText = "Recover access to your account";
+    }
+
+    function hideForgotPasswordView() {
+      document.getElementById("forgotPasswordContainer").classList.add("hidden");
+      document.getElementById("resetCodeSection").classList.add("hidden");
+      document.getElementById("authForm").classList.remove("hidden");
+      document.getElementById("authTabSwitcher").classList.remove("hidden");
+      document.getElementById("authTitle").innerText = "Welcome to Yaady's";
+      document.getElementById("authSubtitle").innerText = "Please enter your credentials to proceed.";
+    }
+
+    async function requestPasswordResetCode() {
+      const phone = document.getElementById("forgotPhoneInput").value.trim();
+      const email = document.getElementById("forgotEmailInput").value.trim();
+
+      if (!phone || !email) {
+        showToast("Please enter both phone and email.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btnRequestResetCode");
+      btn.disabled = true;
+      btn.innerText = "Dispatching Code...";
+
+      try {
+        const res = await callBackendApi("FORGOT_PASSWORD", { phone, email });
+        if (res.status === "SUCCESS") {
+          showToast(res.message, "success");
+          document.getElementById("resetCodeSection").classList.remove("hidden");
+        } else {
+          showToast(res.message, "error");
+        }
+      } catch (err) {
+        showToast("Recovery service error.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Send Reset Code";
+      }
+    }
+
+    async function submitNewPasswordReset() {
+      const phone = document.getElementById("forgotPhoneInput").value.trim();
+      const code = document.getElementById("resetCodeInput").value.trim();
+      const newPass = document.getElementById("resetNewPasswordInput").value.trim();
+
+      if (!code || !newPass) {
+        showToast("Enter reset code and new password.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btnSubmitResetPassword");
+      btn.disabled = true;
+      btn.innerText = "Saving...";
+
+      try {
+        const res = await callBackendApi("RESET_PASSWORD", { phone, resetCode: code, newPassword: newPass });
+        if (res.status === "SUCCESS") {
+          showToast(res.message, "success");
+          hideForgotPasswordView();
+        } else {
+          showToast(res.message, "error");
+        }
+      } catch (e) {
+        showToast("Reset failed.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Save New Password";
+      }
+    }
+
+    function toggleChangePasswordView() {
+      const box = document.getElementById("changePasswordBox");
+      const chevron = document.getElementById("changePassChevron");
+      box.classList.toggle("hidden");
+      if (box.classList.contains("hidden")) {
+        chevron.style.transform = "rotate(0deg)";
+      } else {
+        chevron.style.transform = "rotate(180deg)";
+      }
+    }
+
+    async function submitChangePassword() {
+      const curr = document.getElementById("currPassInput").value.trim();
+      const newP = document.getElementById("newPassInput").value.trim();
+      const confP = document.getElementById("confirmNewPassInput").value.trim();
+
+      if (!curr || !newP || !confP) {
+        showToast("Please fill all password fields.", "error");
+        return;
+      }
+      if (newP !== confP) {
+        showToast("New passwords do not match.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btnChangePassword");
+      btn.disabled = true;
+      btn.innerText = "Updating...";
+
+      try {
+        const res = await callBackendApi("CHANGE_PASSWORD", {
+          phone: currentUser.phone,
+          currentPassword: curr,
+          newPassword: newP
+        });
+        if (res.status === "SUCCESS") {
+          showToast(res.message, "success");
+          document.getElementById("currPassInput").value = "";
+          document.getElementById("newPassInput").value = "";
+          document.getElementById("confirmNewPassInput").value = "";
+          toggleChangePasswordView();
+        } else {
+          showToast(res.message, "error");
+        }
+      } catch (e) {
+        showToast("Failed to update password.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Update Password";
+      }
+    }
+
+    function loadUserSession() {
+      const raw = localStorage.getItem("yaady_user_token");
+      if (raw) {
+        try {
+          currentUser = JSON.parse(atob(raw));
+          updateUserUi();
+          refreshProfileFromBackend();
+        } catch (e) {
+          localStorage.removeItem("yaady_user_token");
+        }
+      }
+    }
+
+    function saveUserSession(user) {
+      currentUser = user;
+      localStorage.setItem("yaady_user_token", btoa(JSON.stringify(user)));
+      updateUserUi();
+    }
+
+    function updateUserUi() {
+      if (currentUser) {
+        const bal = `₹${Number(currentUser.walletBalance || 0).toFixed(2)}`;
+        const headerBal = document.getElementById("headerWalletBal");
+        if (headerBal) headerBal.innerText = bal;
+        const desktopBal = document.getElementById("headerWalletBalDesktop");
+        if (desktopBal) desktopBal.innerText = bal;
+        
+        document.getElementById("sidebarWalletBal").innerText = bal;
+        document.getElementById("sidebarUserName").innerText = currentUser.fullName;
+        document.getElementById("walletModalBal").innerText = bal;
+        document.getElementById("checkoutWalletBalText").innerText = `Bal: ${bal}`;
+
+        document.getElementById("authTitle").innerText = "Customer Profile";
+        document.getElementById("authSubtitle").innerText = "Manage your Yaady's account";
+        document.getElementById("authTabSwitcher").classList.add("hidden");
+        document.getElementById("authForm").classList.add("hidden");
+        document.getElementById("profileDetails").classList.remove("hidden");
+
+        document.getElementById("profCustId").innerText = currentUser.customerId;
+        document.getElementById("profName").innerText = currentUser.fullName;
+        document.getElementById("profPhone").innerText = currentUser.phone;
+        document.getElementById("profWallet").innerText = bal;
+
+        updateDiscountGauge();
+      } else {
+        const headerBal = document.getElementById("headerWalletBal");
+        if (headerBal) headerBal.innerText = "₹0.00";
+        const desktopBal = document.getElementById("headerWalletBalDesktop");
+        if (desktopBal) desktopBal.innerText = "₹0.00";
+
+        document.getElementById("sidebarWalletBal").innerText = "₹0.00";
+        document.getElementById("sidebarUserName").innerText = "Welcome, Guest";
+        document.getElementById("authTitle").innerText = "Welcome to Yaady's";
+        document.getElementById("authSubtitle").innerText = "Please enter your credentials to proceed.";
+        document.getElementById("authTabSwitcher").classList.remove("hidden");
+        document.getElementById("authForm").classList.remove("hidden");
+        document.getElementById("profileDetails").classList.add("hidden");
+      }
+      lucide.createIcons();
+    }
+
+    function setAuthTab(tab) {
+      currentAuthTab = tab;
+      const btnLogin = document.getElementById("tabBtnLogin");
+      const btnReg = document.getElementById("tabBtnRegister");
+      const nameField = document.getElementById("regNameField");
+      const emailField = document.getElementById("regEmailField");
+      const submitBtnSpan = document.querySelector("#authSubmitBtn span");
+
+      if (tab === "login") {
+        btnLogin.className = "flex-1 py-2.5 text-sm font-black rounded-xl bg-white shadow-sm text-forest-900 min-h-[44px]";
+        btnReg.className = "flex-1 py-2.5 text-sm font-extrabold rounded-xl text-stone-600 min-h-[44px]";
+        nameField.classList.add("hidden");
+        emailField.classList.add("hidden");
+        submitBtnSpan.innerText = "Sign In";
+      } else {
+        btnReg.className = "flex-1 py-2.5 text-sm font-black rounded-xl bg-white shadow-sm text-forest-900 min-h-[44px]";
+        btnLogin.className = "flex-1 py-2.5 text-sm font-extrabold rounded-xl text-stone-600 min-h-[44px]";
+        nameField.classList.remove("hidden");
+        emailField.classList.remove("hidden");
+        submitBtnSpan.innerText = "Complete Registration";
+      }
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const phone = document.getElementById("authPhone").value.trim();
+      const password = document.getElementById("authPassword").value.trim();
+      const name = document.getElementById("authName").value.trim();
+      const email = document.getElementById("authEmail").value.trim();
+
+      const btn = document.getElementById("authSubmitBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-spin inline-block mr-2">◌</span> Validating...`;
+
+      try {
+        let res;
+        if (currentAuthTab === "login") {
+          res = await callBackendApi("LOGIN", { phone, password });
+        } else {
+          res = await callBackendApi("REGISTER", { fullName: name, phone, password, email });
+        }
+
+        if (res.status === "SUCCESS") {
+          saveUserSession(res.customer);
+          closeAuthModal();
+          showToast(res.message, "success");
+        } else {
+          showToast(res.message, "error");
+        }
+      } catch (err) {
+        showToast("Authentication server busy.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>${currentAuthTab === 'login' ? 'Sign In' : 'Complete Registration'}</span><i data-lucide="arrow-right" class="w-5 h-5"></i>`;
+        lucide.createIcons();
+      }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem("yaady_user_token");
+      currentUser = null;
+      updateUserUi();
+      closeAuthModal();
+      showToast("Signed out successfully.", "info");
+    }
+
+    async function refreshProfileFromBackend() {
+      if (!currentUser) return;
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getCustomerProfile&phone=${currentUser.phone}`).then(r => r.json());
+        if (res.status === "SUCCESS") {
+          const newBal = Number(res.customer.walletBalance) || 0;
+          if (lastSeenWalletBalance !== null && lastSeenWalletBalance < newBal) {
+            playCustomerChime();
+            showToast(`💰 Wallet Top-Up credited! New Balance: ₹${newBal.toFixed(2)}`, "success");
+          }
+          lastSeenWalletBalance = newBal;
+          saveUserSession(res.customer);
+        }
+      } catch (e) {}
+    }
+
+    async function fetchConfig() {
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getConfig`).then(r => r.json());
+        if (res.status === "SUCCESS") {
+          appConfig = { ...appConfig, ...res.data };
+          applyConfigUi();
+        }
+      } catch (e) {}
+    }
+
+    function applyConfigUi() {
+      document.getElementById("upiVpaDisplay").innerText = appConfig.KITCHEN_UPI_ID;
+
+      const bannerTextEl = document.getElementById("announcementBannerText");
+      if (bannerTextEl && appConfig.ANNOUNCEMENT_BANNER) {
+        bannerTextEl.innerText = appConfig.ANNOUNCEMENT_BANNER;
+      }
+
+      const walletEnabled = String(appConfig.WALLET_SYSTEM_ENABLED).toUpperCase() === "TRUE";
+      const discBanner = document.getElementById("discountBanner");
+      const walletRadioLabel = document.getElementById("walletPayOptionLabel");
+
+      if (!walletEnabled) {
+        discBanner.classList.add("hidden");
+        if (walletRadioLabel) walletRadioLabel.classList.add("opacity-40", "pointer-events-none");
+      } else {
+        discBanner.classList.remove("hidden");
+        if (walletRadioLabel) walletRadioLabel.classList.remove("opacity-40", "pointer-events-none");
+        updateDiscountGauge();
+      }
+
+      const isOpen = String(appConfig.KITCHEN_OPEN).toUpperCase() === "TRUE";
+      const badgeMobile = document.getElementById("kitchenOpenBadge");
+      const badgeDesktop = document.getElementById("kitchenOpenBadgeDesktop");
+
+      if (isOpen) {
+        if (badgeMobile) {
+          badgeMobile.innerHTML = `<span class="w-2 h-2 rounded-full bg-green-600 animate-ping"></span><span>Open</span>`;
+          badgeMobile.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-green-100 text-green-800 border border-green-200 shrink-0";
+        }
+        if (badgeDesktop) {
+          badgeDesktop.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-green-600 animate-ping"></span> Open Now`;
+          badgeDesktop.className = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-extrabold bg-green-100 text-green-800 border border-green-200";
+        }
+      } else {
+        if (badgeMobile) {
+          badgeMobile.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-600"></span><span>Closed</span>`;
+          badgeMobile.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-red-100 text-red-800 border border-red-200 shrink-0";
+        }
+        if (badgeDesktop) {
+          badgeDesktop.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-red-600"></span> Closed Now`;
+          badgeDesktop.className = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-extrabold bg-red-100 text-red-800 border border-red-200";
+        }
+      }
+    }
+
+    async function fetchMenu() {
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getMenu`).then(r => r.json());
+        if (res.status === "SUCCESS") {
+          menuItems = res.menu;
+          renderMenu();
+        }
+      } catch (e) {}
+    }
+
+    function openAuthModal() { document.getElementById("authModal").classList.remove("hidden"); }
+    function closeAuthModal() { document.getElementById("authModal").classList.add("hidden"); }
+    function openMobileCartDrawer() { document.getElementById("mobileCartModal").classList.remove("hidden"); }
+    function closeMobileCartDrawer() { document.getElementById("mobileCartModal").classList.add("hidden"); }
+
+    async function callBackendApi(action, payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, ...payload })
+      });
+      return await res.json();
+    }
+  </script>
 </body>
 </html>
