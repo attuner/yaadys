@@ -342,7 +342,7 @@
         </p>
         <p class="text-stone-600 flex items-center gap-1.5">
           <i data-lucide="wallet" class="w-4 h-4 text-forest-800"></i>
-          <span>UPI Address: yaadyskitchen@upi</span>
+          <span>UPI Address: </span>
         </p>
       </div>
 
@@ -392,7 +392,7 @@
         <div class="text-center w-full">
           <p class="text-sm font-extrabold text-stone-600 mb-1.5">Tap or Scan QR (Pre-filled Order ID)</p>
           <div id="orderUpiQr" onclick="launchUpiDirectIntent()" class="mx-auto w-40 h-40 bg-white p-2 border-2 border-forest-800/30 rounded-2xl flex items-center justify-center shadow-md cursor-pointer hover:border-forest-800 transition" title="Click to open default UPI App"></div>
-          <p class="text-sm font-mono text-stone-700 mt-2 font-bold" id="upiVpaDisplay">yaadyskitchen@upi</p>
+          <p class="text-sm font-mono text-stone-700 mt-2 font-bold" id="upiVpaDisplay"></p>
           <p class="text-xs text-amber-700 font-black mt-1">Order Token automatically pre-filled in payment note!</p>
         </div>
 
@@ -745,18 +745,18 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4kU0230YaM8M7wchSUH5dXj2lUjx4g8GLj8Bpl3zRe4AhU8QZncwMIfGQwMibvTCm/exec";
 
     let appConfig = {
-      KITCHEN_UPI_ID: "yaadyskitchen@upi",
+      KITCHEN_UPI_ID: "",
       KITCHEN_NAME: "Yaady's Millet Roti Meals",
-      KITCHEN_PHONE: "+919000001690",
-      WALLET_SYSTEM_ENABLED: "TRUE",
-      WALLET_SLAB_1_MIN: 500,
-      WALLET_SLAB_1_DISC: 0.10,
-      WALLET_SLAB_2_MIN: 1000,
-      WALLET_SLAB_2_DISC: 0.15,
-      WALLET_SLAB_3_MIN: 1999,
-      WALLET_SLAB_3_DISC: 0.20,
-      KITCHEN_OPEN: "TRUE",
-      ANNOUNCEMENT_BANNER: "Fresh Harvest Specials: Hot Jowar & Ragi Rotis made live upon pickup!"
+      KITCHEN_PHONE: "",
+      WALLET_SYSTEM_ENABLED: "",
+      WALLET_SLAB_1_MIN: ,
+      WALLET_SLAB_1_DISC: ,
+      WALLET_SLAB_2_MIN: ,
+      WALLET_SLAB_2_DISC: ,
+      WALLET_SLAB_3_MIN: ,
+      WALLET_SLAB_3_DISC: ,
+      KITCHEN_OPEN: "",
+      ANNOUNCEMENT_BANNER: ""
     };
 
     let currentUser = null;
